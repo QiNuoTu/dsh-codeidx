@@ -1,0 +1,53 @@
+{
+  "name": "dsh-codeidx",
+  "version": "0.1.0",
+  "description": "codeidx 本地代码索引：挂载 codeidx MCP 服务（14 个工具），并在会话视图栏提供只读的「索引」观测面板。",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["dsh-plugin", "deepseek-harness", "dsh", "codeidx", "mcp", "code-index"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QiNuoTu/dsh-codeidx.git"
+  },
+  "homepage": "https://github.com/QiNuoTu/dsh-codeidx",
+  "bugs": {
+    "url": "https://github.com/QiNuoTu/dsh-codeidx/issues"
+  },
+  "type": "module",
+  "icon": "./icon.svg",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "models",
+    "scripts",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0 <0.3.0",
+    "node": ">=22"
+  },
+  "scripts": {
+    "verify": "node scripts/verify.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [],
+      "immediately": false
+    }
+  }
+}

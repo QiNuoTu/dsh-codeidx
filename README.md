@@ -1,0 +1,109 @@
+<p align="center">  
+  <img src="icon.svg" alt="dsh-codeidx" width="96">  
+</p>
+
+<h1 align="center">dsh-codeidx</h1>
+
+<p align="center">
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.1.0-blue" alt="version 0.1.0"></a>
+  <a href="#安装"><img src="https://img.shields.io/badge/DSH-%3E%3D0.2.0%20%3C0.3.0-6e40c9" alt="DSH &gt;=0.2.0 &lt;0.3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
+  <a href="#简介"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
+  <a href="#已知约束"><img src="https://img.shields.io/badge/platform-Windows%20x64-0078D4" alt="platform Windows x64"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D22-339933" alt="node &gt;=22"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/stargazers"><img src="https://img.shields.io/github/stars/QiNuoTu/dsh-codeidx" alt="GitHub stars"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/commits"><img src="https://img.shields.io/github/last-commit/QiNuoTu/dsh-codeidx" alt="last commit"></a>
+</p>
+
+<p align="center">把 [codeidx](https://github.com/Thatgfsj/codeidx) 本地代码索引接进 DeepSeek Harness：AI 得到 14 个索引工具，你得到一个实时的「索引」观测面板。</p>
+
+<p align="center"><b>它对 AI 有什么用</b>：把「整库通读」换成「按需精确取用」——AI 先用仓库地图定位文件、用符号检索直接命中定义与实现、用调用链摸清上下游，只把命中的符号正文读进上下文，于是大仓库里少翻文件、少猜路径、少幻觉，token 花在真正的代码上。</p>
+
+<p align="center">[English](README.en.md) · [安装](#安装) · [面板](#面板) · [已知约束](#已知约束)</p>
+
+![索引面板：星图视图](docs/images/panel-star-map.png)
+
+## 简介
+
+dsh-codeidx 是 [codeidx](https://github.com/Thatgfsj/codeidx) 的下游插件：引擎原样来自上游（v0.2.1 基线，Windows x64），本仓库做 DSH 侧的装配——MCP 注册、会话台账、可视化面板。引擎和嵌入模型随仓库分发，装完即用，不需要额外下载。
+
+**运行环境**：支持 DeepSeek Harness `>=0.2.0 <0.3.0`（见 `package.json` 的 `engines.dsh`，即 DSH 0.2.x），Node.js `>=22`；随包引擎为 Windows x64。
+
+**给 AI**：注册 `codeidx-mcp`（stdio）为 MCP 服务，工具全名 `mcp__dsh-codeidx__*`，共 14 个：
+
+| 查询目标     | 工具                                                                       |
+| -------- | ------------------------------------------------------------------------ |
+| 项目生命周期   | `mount_project`、`unmount_project`、`list_mounted_projects`、`sync_project` |
+| 仓库与文件结构  | `get_repo_map`、`get_file_outline`                                        |
+| 找代码与读取实现 | `search_code`、`read_symbol`                                              |
+| 调用链      | `trace_calls`                                                            |
+| 树对比与产物溯源 | `compare_trees`、`inspect_artifact`                                       |
+| LSP      | `lsp_definition`、`lsp_references`、`lsp_hover`                            |
+
+索引全部在 SQLite `:memory:`，不向项目目录写缓存；停用插件即撤回工具。参数与返回格式见上游 [README](https://github.com/Thatgfsj/codeidx#readme)。
+
+**给你**：会话视图栏的「索引」标签页，只读观测 AI 的每次挂载、检索、读符号、查链路。数据从宿主会话事件流实时推送（SSE），插件重载后从会话日志回填旧记录。
+
+![动态演示](docs/images/panel-live.gif)
+
+## 安装
+
+在 DSH **插件页**的安装框里粘贴仓库地址，一键安装：
+
+```
+https://github.com/QiNuoTu/dsh-codeidx
+```
+
+`owner/repo` 简写（`QiNuoTu/dsh-codeidx`）和 `github:` 形态同样可用。安装器走 pnpm 拉取仓库，引擎与模型都在仓库里，装完热加载；带客户端 UI，刷新页面即可看到「索引」标签页。需要本机 PATH 上有 git。
+
+也可以下载 [Releases](https://github.com/QiNuoTu/dsh-codeidx/releases) 里的 `dsh-codeidx-<版本>-win-x64.zip`，解压后运行：
+
+```powershell
+pwsh -File scripts/attach-profile.ps1     # 加 link: 依赖 + 选中 bundle + 建联接，幂等
+pwsh -File scripts/detach-profile.ps1     # 出问题时全部撤回
+```
+
+装好后在插件页把 `dsh-codeidx` 这一行打开（`enabled`）。
+
+## 使用
+
+让 AI 挂个项目试试：
+
+> 用 dsh-codeidx 挂载 E:/path/to/repo，然后搜一下 parse_config 在哪定义。
+
+它的每一次调用都会实时出现在面板里。顶栏胶囊显示 MCP 连接状态与工具数。
+
+### 面板
+
+- **KPI 条**：调用数、成功率、执行中、P50/P95 耗时、文件/符号/链路计数、Δ 改动、调用节奏火花线。
+- **时间线（左栏）**：每次调用一行，最新在上，类别染色，失败标红。顶部的项目切换器把整个面板切到某个挂载项目。
+- **星图（舞台默认）**：中心是项目，内环是文件（圆点大小 = 被碰次数），外环是符号；目录聚成彩色圆弧，调用链向圆心聚束。滚轮缩放、拖动平移、双击复位。
+- **泳道**：按类别分道的时间甘特，底部钉一张类别统计柱状图（柱高 = 调用数，红段 = 失败）。
+- **检查器（右栏）**：无选中时是会话概览（类别环形图、热点文件、最慢调用、失败清单）；选中后显示完整参数与结果正文。悬停高亮，点击固定筛选，Esc 取消。
+
+![主题适配](docs/images/panel-theme.png)
+
+![泳道视图](docs/images/panel-swimlane.png)
+
+面板颜色取自 DSH 主题令牌，暗色亮色都适配。开关在插件页该行的配置页（`Config.panel`），保存即生效，标签页与顶栏胶囊的增删需刷新页面；关掉面板不影响 AI 用工具。
+
+## 已知约束
+
+- **平台**：随包引擎为 Windows x64。其他平台需自行构建上游引擎替换 `bin/`，见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
+- **向量挂载耗时**：`enable_vector: true` 在挂载时嵌入整库，实测 120 文件/1705 符号约 118 s。宿主单次 MCP 调用上限 60 s，超时后引擎仍会完成挂载，重试即命中已建好的索引。大仓库先不带向量挂载，需要语义检索时再开。
+- **LSP**：定义/引用/hover 依赖本机语言服务器，按上游文档另行安装。
+
+## 开发
+
+```powershell
+node scripts/verify.mjs        # 清单 / 打包依赖 / MCP 注册 / 台账 / Config 契约
+node scripts/check-graph.cjs   # 台账投影与布局
+node scripts/check-render.cjs  # 面板渲染
+node scripts/package-release.cjs  # 构建 Release zip（dist/）
+```
+
+构建细节、接口鉴权与实现坑位见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)，发布流程见 [RELEASE.md](RELEASE.md)。
+
+## 许可证
+
+[GPL-3.0-or-later](LICENSE)，与上游一致。

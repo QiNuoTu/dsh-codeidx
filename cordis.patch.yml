@@ -1,0 +1,9 @@
+# dsh-codeidx bundle layer: mount the dsh-codeidx host plugin.
+# The entry registers the dsh-codeidx MCP server and the index panel API.
+# The row id is the plugin's identity: the settings namespace and the
+# `plugins.row.config` key (`<package name>#<row id>`) both derive from it.
+- insert:
+    - id: dsh-codeidx
+      name: 'dsh-codeidx'
+      # 面板开关是这一行的配置；插件页把本行渲染成配置页。
+      config: {}

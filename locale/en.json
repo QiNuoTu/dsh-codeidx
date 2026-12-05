@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-codeidx code index",
+    "description": "Mounts the local codeidx engine as the dsh-codeidx MCP server (14 tools: mount, sync, search, symbol, call-chain, LSP and artifact provenance) and adds an Index panel to the session views: what is mounted, what the agent searched, and which files changed, all in one live view. Indexes live in memory only."
+  }
+}
