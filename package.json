@@ -1,6 +1,6 @@
 {
   "name": "dsh-codeidx",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "codeidx 本地代码索引：挂载 codeidx MCP 服务（14 个工具），并在会话视图栏提供只读的「索引」观测面板。",
   "license": "GPL-3.0-or-later",
   "keywords": ["dsh-plugin", "deepseek-harness", "dsh", "codeidx", "mcp", "code-index"],
