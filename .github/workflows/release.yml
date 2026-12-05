@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号（不含 v），例如 0.1.1'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: 打包并发布
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 解析版本与标签
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="v${{ inputs.version }}"
+          else
+            TAG="${{ github.ref_name }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: 版本一致性检查
+        shell: bash
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG="${{ steps.meta.outputs.tag }}"
+          echo "package.json = $PKG_VERSION / tag = $TAG"
+          if [ "v$PKG_VERSION" != "$TAG" ]; then
+            echo "::error::package.json 版本与标签不一致，请先同步版本再发布"
+            exit 1
+          fi
+
+      - name: 发布前完整校验
+        run: npm run verify
+
+      - name: 构建 Release 包
+        run: node scripts/package-release.cjs
+
+      - name: 创建 Release 并上传产物
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          gh release create "$TAG" dist/*.zip dist/*.zip.sha256 \
+            --title "$TAG" \
+            --generate-notes

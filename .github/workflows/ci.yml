@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 跨平台检查：不依赖 Windows 引擎二进制，三个系统都跑。
+  check:
+    name: 检查 (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 语法检查
+        shell: bash
+        run: |
+          for f in lib/*.js scripts/*.cjs scripts/*.mjs; do
+            [ -f "$f" ] || continue
+            node --check "$f"
+          done
+
+      - name: 清单与 JSON 校验
+        run: node scripts/check-manifest.cjs
+
+      - name: 客户端图投影测试
+        run: node scripts/check-graph.cjs
+
+      - name: 客户端渲染测试
+        run: node scripts/check-render.cjs
+
+  # 完整校验：verify.mjs 要读 bin/*.exe 与 models/，只有 Windows 能跑。
+  verify-windows:
+    name: 完整校验 (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run verify
