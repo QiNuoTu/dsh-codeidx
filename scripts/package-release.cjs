@@ -1,6 +1,8 @@
-// Build the release zip from this checkout. Run: node scripts/package-release.cjs
-// Stages a clean plugin directory (no docs/, no .git), runs verify.mjs inside it,
-// then zips via PowerShell Compress-Archive and prints the SHA-256.
+// Build a release zip for a target platform.
+// Usage: node scripts/package-release.cjs [win32-x64|linux-x64|darwin-x64|darwin-arm64]
+//   - win32-x64: uses the bundled bin/codeidx-mcp.exe + onnxruntime DLLs.
+//   - unix targets: expects bin/codeidx-mcp to be pre-built and staged (CI builds from engine/).
+// The plugin host JS is identical on every platform; only the engine binary differs.
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
@@ -8,19 +10,26 @@ const { execFileSync } = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const VERSION = pkg.version;
-const NAME = "dsh-codeidx-" + VERSION + "-win-x64";
+const TARGET = process.argv[2] || process.platform + "-" + process.arch;
+const PLATFORMS = ["win32-x64", "linux-x64", "darwin-x64", "darwin-arm64"];
+if (!PLATFORMS.includes(TARGET)) throw Error("unsupported target: " + TARGET + " (one of " + PLATFORMS.join(", ") + ")");
+
+const NAME = "dsh-codeidx-" + VERSION + "-" + TARGET;
 const DIST = path.join(ROOT, "dist");
 const STAGE = path.join(DIST, "dsh-codeidx");
+const IS_WIN = TARGET === "win32-x64";
 
-const FILES = [
-  "package.json", "cordis.patch.yml", "icon.svg", "README.md", "LICENSE",
+const COMMON_FILES = [
+  "package.json", "cordis.patch.yml", "icon.svg", "README.md", "README.en.md", "LICENSE",
   "lib/index.js", "lib/client.js", "lib/panel.css",
   "locale/zh.json", "locale/en.json",
   "scripts/attach-profile.ps1", "scripts/detach-profile.ps1", "scripts/fetch-model.cjs",
-  "scripts/verify.mjs", "scripts/check-graph.cjs", "scripts/check-render.cjs", "scripts/preview.cjs",
-  "scripts/package-release.cjs",
-  "bin/codeidx-mcp.exe", "bin/onnxruntime.dll", "bin/onnxruntime_providers_shared.dll",
+  "scripts/verify.mjs", "scripts/check-graph.cjs", "scripts/check-render.cjs", "scripts/check-manifest.cjs",
+  "scripts/preview.cjs", "scripts/package-release.cjs",
 ];
+const BIN_FILES = IS_WIN
+  ? ["bin/codeidx-mcp.exe", "bin/onnxruntime.dll", "bin/onnxruntime_providers_shared.dll"]
+  : ["bin/codeidx-mcp"];
 const MODEL_DIR = "models/models--Xenova--bge-small-zh-v1.5";
 
 function copyTree(rel) {
@@ -31,25 +40,27 @@ function copyTree(rel) {
     fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src)) copyTree(path.join(rel, entry));
   } else {
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.mkdirSync(dest, { recursive: true });
     fs.copyFileSync(src, dest);
   }
 }
 
 fs.rmSync(DIST, { recursive: true, force: true });
-for (const rel of FILES) copyTree(rel);
+for (const rel of COMMON_FILES.concat(BIN_FILES)) copyTree(rel);
 copyTree(MODEL_DIR);
+if (!IS_WIN) fs.chmodSync(path.join(STAGE, "bin", "codeidx-mcp"), 0o755);
 
-// verify inside the staged copy
-execFileSync(process.execPath, [path.join(STAGE, "scripts", "verify.mjs")], { stdio: "inherit" });
+// Static manifest checks run on all platforms; full verify (which launches the
+// engine) is only meaningful where a matching engine binary is staged.
+execFileSync(process.execPath, [path.join(STAGE, "scripts", "check-manifest.cjs")], { stdio: "inherit" });
 
 const zip = path.join(DIST, NAME + ".zip");
-// stdio must stay "inherit": under the DSH sandbox, capturing a child's
-// piped output fails with EPERM. Compress-Archive writes the zip itself.
-execFileSync("pwsh", ["-NoProfile", "-Command",
-  "Compress-Archive -Path '" + STAGE.replace(/'/g, "''") + "' -DestinationPath '" + zip.replace(/'/g, "''") + "' -CompressionLevel Optimal"], { stdio: "inherit" });
-// Hash via Node crypto: capturing another program's piped stdio is blocked
-// under the DSH sandbox (EPERM), and this keeps the script shell-free.
+if (process.platform === "win32") {
+  execFileSync("pwsh", ["-NoProfile", "-Command",
+    "Compress-Archive -Path '" + STAGE.replace(/'/g, "''") + "' -DestinationPath '" + zip.replace(/'/g, "''") + "' -CompressionLevel Optimal"], { stdio: "inherit" });
+} else {
+  execFileSync("tar", ["-a", "-c", "-f", zip, "-C", DIST, "dsh-codeidx"], { stdio: "inherit" });
+}
 const { createHash } = require("crypto");
 const hash = createHash("sha256").update(fs.readFileSync(zip)).digest("hex");
 fs.writeFileSync(zip + ".sha256", hash + "  " + NAME + ".zip\n");

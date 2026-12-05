@@ -1,6 +1,5 @@
 node_modules/
-*.log
-.DS_Store
 dist/
-# bin/ and models/ are tracked: the repo ships the self-contained engine and
-# embedding model so a clone can attach without downloads.
+engine/target/
+.git/dsh-*
+*.log

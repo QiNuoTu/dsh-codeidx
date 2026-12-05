@@ -1,0 +1,78 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/codeidx-mcp",
+    "crates/codeidx-protocol",
+    "crates/codeidx-project",
+    "crates/codeidx-ast",
+    "crates/codeidx-store",
+    "crates/codeidx-lsp",
+    "crates/codeidx-tui",
+]
+
+[workspace.package]
+version = "0.2.1"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+# 内部 crate（依赖方向见 ARCHITECTURE §2）
+codeidx-protocol = { path = "crates/codeidx-protocol" }
+codeidx-project = { path = "crates/codeidx-project", default-features = false }
+codeidx-ast = { path = "crates/codeidx-ast" }
+codeidx-store = { path = "crates/codeidx-store", default-features = false }
+codeidx-lsp = { path = "crates/codeidx-lsp" }
+
+# 序列化与协议
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+# 并发与异步
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "io-std", "io-util", "macros", "signal", "process", "time", "sync"] }
+dashmap = "6.2.1"
+rayon = "1.12.0"
+
+# 遍历与哈希
+ignore = "0.4.34"
+blake3 = "1.8.7"
+sha2 = "0.10"
+
+# tree-sitter 语言驱动（版本组经 /tmp 依赖冒烟验证可共同编译运行）
+tree-sitter = "0.27.2"
+tree-sitter-rust = "0.24.2"
+tree-sitter-python = "0.25.0"
+tree-sitter-typescript = "0.23.2"
+tree-sitter-go = "0.25.0"
+tree-sitter-java = "0.23.5"
+tree-sitter-c = "0.24.2"
+tree-sitter-cpp = "0.23.4"
+tree-sitter-dart = "0.3.0"
+tree-sitter-php = "0.25.2"
+tree-sitter-html = "0.23.2"
+tree-sitter-kotlin-ng = "1.1.0"
+tree-sitter-c-sharp = "0.24.0"
+
+notify = "8.2.2"
+
+# 存储（FTS5 由 bundled 内嵌编译默认开启，无独立 fts5 feature）
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+
+# 日志（仅 stderr）
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+# Phase 2 向量检索（Issue #5，探针 /tmp/phase2-probe 实证组合）：
+# - sqlite-vec 0.1.9 无 loadable_path / Connection init，只有 C 符号 +
+#   build.rs 静态编译（SQLITE_CORE），经 rusqlite::ffi::sqlite3_auto_extension
+#   进程级一次注册进 bundled :memory:；
+# - fastembed 7.7 rustls 组合：native-tls 链（openssl-sys）本机无 pkg-config/
+#   libssl-dev 必败；default features 的 image-models 代码检索不需要。
+sqlite-vec = "0.1"
+# 本机构建改用 ort-load-dynamic：pyke 预编译静态库由更新版 MSVC STL 构建，
+# 与 VS 17.9（MSVC 14.39）链接会缺 __std_max_* 等符号；运行时加载
+# onnxruntime.dll（CODEIDX_ORT_DYLIB 指向它）可绕开该 ABI 限制。
+fastembed = { version = "7.7", default-features = false, features = ["onnx", "hf-hub-rustls-tls", "ort-load-dynamic"] }
+
+# 终端前端
+ratatui = "0.29"
+crossterm = "0.28"

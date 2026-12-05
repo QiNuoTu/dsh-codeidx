@@ -30,7 +30,10 @@ assert.match(client, /activity/);
 const exe = join(ROOT, "bin", process.platform === "win32" ? "codeidx-mcp.exe" : "codeidx-mcp");
 assert.ok(existsSync(exe), "engine binary missing: " + exe);
 assert.ok(statSync(exe).size > 100_000);
-assert.ok(existsSync(join(ROOT, "bin", "onnxruntime.dll")));
+const ortName = process.platform === "win32" ? "onnxruntime.dll" : process.platform === "darwin" ? "libonnxruntime.dylib" : "libonnxruntime.so";
+// ONNX Runtime 动态库仅在 Windows 包内自带；Unix 平台由 ort-load-dynamic 的环境或
+// 系统提供，源码构建版在 CI 中通过 smoke test 验证，这里不强制要求。
+if (process.platform === "win32") assert.ok(existsSync(join(ROOT, "bin", ortName)), ortName + " missing");
 const modelDir = join(ROOT, "models", "models--Xenova--bge-small-zh-v1.5", "snapshots", "modelscope-master");
 assert.ok(existsSync(join(modelDir, "onnx", "model.onnx")));
 

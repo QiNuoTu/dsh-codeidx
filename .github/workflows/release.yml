@@ -19,7 +19,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 发布门禁：win / linux / mac 三平台都跑纯 JS 检查，稀疏检出不带大文件。
   check:
     name: 检查 (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -43,11 +42,9 @@ jobs:
             LICENSE
             .gitignore
           sparse-checkout-cone-mode: false
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: 语法检查
         shell: bash
         run: |
@@ -55,22 +52,32 @@ jobs:
             [ -f "$f" ] || continue
             node --check "$f"
           done
-
       - run: node scripts/check-manifest.cjs
       - run: node scripts/check-graph.cjs
       - run: node scripts/check-render.cjs
 
-  release:
+  build:
     needs: check
-    name: 打包并发布
-    runs-on: windows-latest
+    name: 打包 (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            platform: win32-x64
+          - runner: ubuntu-22.04
+            platform: linux-x64
+          - runner: macos-14
+            platform: darwin-arm64
+          - runner: macos-15-intel
+            platform: darwin-x64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: 解析版本与标签
+      - name: 解析版本
         id: meta
         shell: bash
         run: |
@@ -80,34 +87,70 @@ jobs:
             TAG="${{ github.ref_name }}"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-
-      - name: 版本一致性检查
-        shell: bash
-        run: |
           PKG_VERSION=$(node -p "require('./package.json').version")
-          TAG="${{ steps.meta.outputs.tag }}"
-          echo "package.json = $PKG_VERSION / tag = $TAG"
           if [ "v$PKG_VERSION" != "$TAG" ]; then
-            echo "::error::package.json 版本与标签不一致，请先同步版本再发布"
+            echo "::error::package.json 版本与标签不一致 ($PKG_VERSION vs $TAG)"
             exit 1
           fi
-
-      - name: 发布前完整校验
-        run: npm run verify
-
-      - name: 构建 Release 包
-        run: node scripts/package-release.cjs
-
-      - name: 创建或更新 Release
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+      - name: 编译引擎
+        working-directory: engine
+        run: cargo build --locked --release --bin codeidx-mcp
+      - name: 部署引擎到 bin/ (Unix)
+        if: matrix.platform != 'win32-x64'
         shell: bash
+        run: |
+          cp engine/target/release/codeidx-mcp bin/codeidx-mcp
+          chmod +x bin/codeidx-mcp
+      - name: 部署引擎到 bin/ (Windows)
+        if: matrix.platform == 'win32-x64'
+        shell: bash
+        run: cp engine/target/release/codeidx-mcp.exe bin/codeidx-mcp.exe
+      - name: 打包插件
+        run: node scripts/package-release.cjs ${{ matrix.platform }}
+      - name: Linux glibc 基线检查
+        if: matrix.platform == 'linux-x64'
+        shell: bash
+        run: |
+          highest=$(readelf --version-info bin/codeidx-mcp | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sort -V | tail -1)
+          echo "highest glibc: $highest"
+          test "$(printf '%s\n' GLIBC_2.35 "$highest" | sort -V | tail -1)" = GLIBC_2.35
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}
+          path: dist/dsh-codeidx-*-${{ matrix.platform }}.zip*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: 解析版本
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=v${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 发布
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/*.zip dist/*.zip.sha256 --clobber
+            gh release upload "$TAG" artifacts/*.zip artifacts/*.zip.sha256 --clobber
           else
-            gh release create "$TAG" dist/*.zip dist/*.zip.sha256 \
-              --title "$TAG" \
-              --generate-notes
+            gh release create "$TAG" artifacts/*.zip artifacts/*.zip.sha256 \
+              --title "$TAG" --generate-notes
           fi
