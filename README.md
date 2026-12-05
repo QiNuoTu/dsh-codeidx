@@ -15,11 +15,11 @@
   <a href="https://github.com/QiNuoTu/dsh-codeidx/commits"><img src="https://img.shields.io/github/last-commit/QiNuoTu/dsh-codeidx" alt="last commit"></a>
 </p>
 
-<p align="center">把 [codeidx](https://github.com/Thatgfsj/codeidx) 本地代码索引接进 DeepSeek Harness：AI 得到 14 个索引工具，你得到一个实时的「索引」观测面板。</p>
+<p align="center">把 <a href="https://github.com/Thatgfsj/codeidx">codeidx</a> 本地代码索引接进 DeepSeek Harness：AI 得到 14 个索引工具，你得到一个实时的「索引」观测面板。</p>
 
 <p align="center"><b>它对 AI 有什么用</b>：把「整库通读」换成「按需精确取用」——AI 先用仓库地图定位文件、用符号检索直接命中定义与实现、用调用链摸清上下游，只把命中的符号正文读进上下文，于是大仓库里少翻文件、少猜路径、少幻觉，token 花在真正的代码上。</p>
 
-<p align="center">[English](README.en.md) · [安装](#安装) · [面板](#面板) · [已知约束](#已知约束)</p>
+<p align="center"><a href="README.en.md">English</a> · <a href="#安装">安装</a> · <a href="#面板">面板</a> · <a href="#已知约束">已知约束</a></p>
 
 ![索引面板：星图视图](docs/images/panel-star-map.png)
 
