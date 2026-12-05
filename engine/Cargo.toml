@@ -68,10 +68,11 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 # - fastembed 7.7 rustls 组合：native-tls 链（openssl-sys）本机无 pkg-config/
 #   libssl-dev 必败；default features 的 image-models 代码检索不需要。
 sqlite-vec = "0.1"
-# 本机构建改用 ort-load-dynamic：pyke 预编译静态库由更新版 MSVC STL 构建，
-# 与 VS 17.9（MSVC 14.39）链接会缺 __std_max_* 等符号；运行时加载
-# onnxruntime.dll（CODEIDX_ORT_DYLIB 指向它）可绕开该 ABI 限制。
-fastembed = { version = "7.7", default-features = false, features = ["onnx", "hf-hub-rustls-tls", "ort-load-dynamic"] }
+# 上游本机画像用 ort-load-dynamic（本机 VS 17.9 / MSVC 14.39 链 pyke 静态库
+# 会缺 __std_max_*）。发行构建跑在 GitHub 三平台 runner（MSVC 2022 / 现代
+# clang+glibc）上，改用随构建下载并静态链接的 ORT：产物自包含，分发时不必
+# 再附带 onnxruntime 共享库，也不需要 CODEIDX_ORT_DYLIB。
+fastembed = { version = "7.7", default-features = false, features = ["onnx", "hf-hub-rustls-tls", "ort-download-binaries-rustls-tls"] }
 
 # 终端前端
 ratatui = "0.29"

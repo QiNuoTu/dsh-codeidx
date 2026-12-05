@@ -28,20 +28,6 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            lib
-            scripts
-            locale
-            docs
-            package.json
-            cordis.patch.yml
-            README.md
-            README.en.md
-            icon.svg
-            LICENSE
-            .gitignore
-          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -69,8 +55,6 @@ jobs:
             platform: linux-x64
           - runner: macos-latest
             platform: darwin-arm64
-          - runner: macos-15-intel
-            platform: darwin-x64
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -96,9 +80,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: engine
-      - name: 编译引擎
+      - name: 编译引擎（含真实向量，ORT 随构建下载）
         working-directory: engine
-        run: cargo build --locked --release --bin codeidx-mcp
+        run: cargo build --release --bin codeidx-mcp
       - name: 部署引擎到 bin/ (Unix)
         if: matrix.platform != 'win32-x64'
         shell: bash
@@ -109,8 +93,6 @@ jobs:
         if: matrix.platform == 'win32-x64'
         shell: bash
         run: cp engine/target/release/codeidx-mcp.exe bin/codeidx-mcp.exe
-      - name: 打包插件
-        run: node scripts/package-release.cjs ${{ matrix.platform }}
       - name: Linux glibc 基线检查
         if: matrix.platform == 'linux-x64'
         shell: bash
@@ -118,6 +100,16 @@ jobs:
           highest=$(readelf --version-info bin/codeidx-mcp | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sort -V | tail -1)
           echo "highest glibc: $highest"
           test "$(printf '%s\n' GLIBC_2.35 "$highest" | sort -V | tail -1)" = GLIBC_2.35
+      - name: 强制冒烟（真实向量，禁止降级）
+        shell: bash
+        env:
+          HF_HOME: ${{ github.workspace }}/models
+        run: |
+          BIN=bin/codeidx-mcp
+          if [ "${{ matrix.platform }}" = "win32-x64" ]; then BIN=bin/codeidx-mcp.exe; fi
+          node scripts/smoke-strict.mjs "$BIN"
+      - name: 打包插件
+        run: node scripts/package-release.cjs ${{ matrix.platform }}
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.platform }}

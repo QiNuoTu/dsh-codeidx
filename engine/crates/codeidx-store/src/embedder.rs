@@ -124,12 +124,8 @@ impl FastembedEmbedder {
     /// 以显式缓存目录初始化模型；模型由 `CODEIDX_EMBED_MODEL` 决定。
     pub fn new() -> Result<Self, String> {
         let kind = EmbedModelKind::from_env()?;
-        // 动态链接构建：CODEIDX_ORT_DYLIB 指向 onnxruntime.dll（本机 MSVC 14.39
-        // 无法链接 pyke 静态库）。未设置该变量即保持静态链接行为。
-        if let Ok(dylib) = std::env::var("CODEIDX_ORT_DYLIB") {
-            ort::init_from(&dylib)
-                .map_err(|e| format!("ort dynamic load failed ({dylib}): {e}"))?;
-        }
+        // ORT 随构建静态链接进产物（见根 Cargo.toml 的 ort-download-binaries 说明），
+        // 没有运行期动态加载步骤，也不需要 CODEIDX_ORT_DYLIB。
         let opts = TextInitOptions::new(kind.fastembed_model())
             .with_cache_dir(cache_dir())
             .with_intra_threads(ONNX_INTRA_THREADS);

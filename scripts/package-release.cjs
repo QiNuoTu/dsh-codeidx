@@ -1,5 +1,5 @@
 // Build a release zip for a target platform.
-// Usage: node scripts/package-release.cjs [win32-x64|linux-x64|darwin-x64|darwin-arm64]
+// Usage: node scripts/package-release.cjs [win32-x64|linux-x64|darwin-arm64]
 //   - win32-x64: uses the bundled bin/codeidx-mcp.exe + onnxruntime DLLs.
 //   - unix targets: expects bin/codeidx-mcp to be pre-built and staged (CI builds from engine/).
 // The plugin host JS is identical on every platform; only the engine binary differs.
@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, "..");
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const VERSION = pkg.version;
 const TARGET = process.argv[2] || process.platform + "-" + process.arch;
-const PLATFORMS = ["win32-x64", "linux-x64", "darwin-x64", "darwin-arm64"];
+const PLATFORMS = ["win32-x64", "linux-x64", "darwin-arm64"];
 if (!PLATFORMS.includes(TARGET)) throw Error("unsupported target: " + TARGET + " (one of " + PLATFORMS.join(", ") + ")");
 
 const NAME = "dsh-codeidx-" + VERSION + "-" + TARGET;
@@ -49,6 +49,22 @@ fs.rmSync(DIST, { recursive: true, force: true });
 for (const rel of COMMON_FILES.concat(BIN_FILES)) copyTree(rel);
 copyTree(MODEL_DIR);
 if (!IS_WIN) fs.chmodSync(path.join(STAGE, "bin", "codeidx-mcp"), 0o755);
+
+// 兜底：若引擎是以共享库方式链接 ORT 构建的（ort-sys 的 copy-dylibs），
+// ORT 共享库会落在 engine/target/release 里，一并塞进 bin/。
+// 发行构建走静态链接（见 engine/Cargo.toml），这里通常什么都不做。
+const targetDir = path.join(ROOT, "engine", "target", "release");
+if (fs.existsSync(targetDir)) {
+  for (const name of fs.readdirSync(targetDir)) {
+    if (/^(lib)?onnxruntime.*\.(dll|so[^.]*|dylib)$/.test(name)) {
+      const src = path.join(targetDir, name);
+      if (fs.statSync(src).isFile()) {
+        fs.copyFileSync(src, path.join(STAGE, "bin", name));
+        console.log("staged ORT lib: " + name);
+      }
+    }
+  }
+}
 
 // Static manifest checks run on all platforms; full verify (which launches the
 // engine) is only meaningful where a matching engine binary is staged.

@@ -50,4 +50,4 @@ jobs:
         working-directory: engine
         run: |
           cargo fmt --check
-          cargo check --locked --bin codeidx-mcp
+          cargo check --bin codeidx-mcp

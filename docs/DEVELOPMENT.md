@@ -2,11 +2,11 @@
 
 本文收录构建细节、已修的实现坑与接口鉴权说明。使用者先看 [README](../README.md)。
 
-## 构建（Windows 本机）
+## 构建
 
 - 源码基线是上游 codeidx v0.2.1（向量层已做成 cargo feature）。
-- 本机 MSVC 14.39 无法链接 pyke 预编译 ONNX Runtime 静态库（缺 `__std_max_*` 等符号），故 `fastembed` 改用 `ort-load-dynamic`：运行期加载 `bin/onnxruntime.dll`，由子进程环境 `CODEIDX_ORT_DYLIB` 触发 `ort::init_from`。
-- 重建产物替换 `bin/codeidx-mcp.exe` 即可（先停掉正在运行的 MCP 子进程）。
+- 发行构建在 CI 的三平台 runner 上完成：`cargo build --release --bin codeidx-mcp`。`fastembed` 用 `ort-download-binaries-rustls-tls`，ORT 随构建下载并**静态链接**进产物，所以发行包自包含，不需要附带 ONNX Runtime 共享库。
+- 本机 VS 17.9 / MSVC 14.39 链接 pyke 预编译静态库会缺 `__std_max_*` 等符号，本机重建需升级到 VS 2022 工具链；否则直接用 Releases 里对应平台的引擎替换 `bin/`（先停掉正在运行的 MCP 子进程）。
 - 换模型：改 `scripts/fetch-model.cjs` 的 repo / 文件清单，把结果放进 `models/`。
 
 ## 自包含依赖
@@ -14,7 +14,7 @@
 | 依赖 | 位置 | 注入方式 |
 |---|---|---|
 | 引擎 | `bin/codeidx-mcp.exe` | MCP 条目 `command` |
-| ONNX Runtime | `bin/onnxruntime.dll` | 子进程环境 `CODEIDX_ORT_DYLIB` |
+| ONNX Runtime | `bin/onnxruntime.dll` | 仅仓库里那份旧的动态加载引擎需要：子进程环境 `CODEIDX_ORT_DYLIB`。Releases 里的引擎静态链接，不需要 |
 | 模型缓存 | `models/` | 子进程环境 `HF_HOME`（未设置时才注入） |
 
 目录改名、换机器、重新 `link:` 都不需要重新下载；`scripts/verify.mjs` 核对这三项都在包里。
