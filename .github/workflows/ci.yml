@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # 跨平台检查：不依赖 Windows 引擎二进制，三个系统都跑。
+  # 纯 JS 检查：稀疏检出跳过 bin/ 与 models/，三个系统都不下载 140 MB 二进制。
   check:
     name: 检查 (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -22,6 +22,20 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            lib
+            scripts
+            locale
+            docs
+            package.json
+            cordis.patch.yml
+            README.md
+            README.en.md
+            icon.svg
+            LICENSE
+            .gitignore
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v4
         with:
@@ -44,13 +58,41 @@ jobs:
       - name: 客户端渲染测试
         run: node scripts/check-render.cjs
 
-  # 完整校验：verify.mjs 要读 bin/*.exe 与 models/，只有 Windows 能跑。
+  # 完整校验：verify.mjs 需要 Windows 引擎与模型，从已发布的 Release 取二进制。
   verify-windows:
     name: 完整校验 (windows-latest)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            lib
+            scripts
+            locale
+            docs
+            package.json
+            cordis.patch.yml
+            README.md
+            README.en.md
+            icon.svg
+            LICENSE
+            .gitignore
+          sparse-checkout-cone-mode: false
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: 从 Release 恢复引擎与模型
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://github.com/${{ github.repository }}/releases/download/v0.1.0/dsh-codeidx-0.1.0-win-x64.zip"
+          curl -fsSL "$URL" -o release.zip
+          unzip -q release.zip -d release
+          mkdir -p bin models
+          cp -R release/dsh-codeidx/bin/. bin/
+          cp -R release/dsh-codeidx/models/. models/
+          echo "engine + model restored from Release"
+
       - run: npm run verify

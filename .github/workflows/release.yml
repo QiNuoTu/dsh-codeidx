@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号（不含 v），例如 0.1.1'
+        description: '版本号（不含 v），例如 0.1.0'
         required: true
         type: string
 
@@ -19,7 +19,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 发布门禁：win / linux / mac 三平台都跑纯 JS 检查，稀疏检出不带大文件。
+  check:
+    name: 检查 (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            lib
+            scripts
+            locale
+            docs
+            package.json
+            cordis.patch.yml
+            README.md
+            README.en.md
+            icon.svg
+            LICENSE
+            .gitignore
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 语法检查
+        shell: bash
+        run: |
+          for f in lib/*.js scripts/*.cjs scripts/*.mjs; do
+            [ -f "$f" ] || continue
+            node --check "$f"
+          done
+
+      - run: node scripts/check-manifest.cjs
+      - run: node scripts/check-graph.cjs
+      - run: node scripts/check-render.cjs
+
   release:
+    needs: check
     name: 打包并发布
     runs-on: windows-latest
     steps:
@@ -56,12 +98,16 @@ jobs:
       - name: 构建 Release 包
         run: node scripts/package-release.cjs
 
-      - name: 创建 Release 并上传产物
+      - name: 创建或更新 Release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
-          gh release create "$TAG" dist/*.zip dist/*.zip.sha256 \
-            --title "$TAG" \
-            --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip dist/*.zip.sha256 --clobber
+          else
+            gh release create "$TAG" dist/*.zip dist/*.zip.sha256 \
+              --title "$TAG" \
+              --generate-notes
+          fi
