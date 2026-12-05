@@ -40,7 +40,7 @@ function copyTree(rel) {
     fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src)) copyTree(path.join(rel, entry));
   } else {
-    fs.mkdirSync(dest, { recursive: true });
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(src, dest);
   }
 }
