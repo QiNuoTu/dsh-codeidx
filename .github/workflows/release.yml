@@ -138,7 +138,7 @@ jobs:
           else
             echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
           fi
-      - name: 发布
+      - name: 发布到 GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
@@ -150,3 +150,11 @@ jobs:
             gh release create "$TAG" artifacts/*.zip artifacts/*.zip.sha256 \
               --title "$TAG" --generate-notes
           fi
+      - name: 发布到 npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org/
+      - run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
