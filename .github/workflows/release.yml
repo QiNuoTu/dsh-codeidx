@@ -51,7 +51,7 @@ jobs:
         include:
           - runner: windows-latest
             platform: win32-x64
-          - runner: ubuntu-22.04
+          - runner: ubuntu-latest
             platform: linux-x64
           - runner: macos-latest
             platform: darwin-arm64
@@ -97,9 +97,13 @@ jobs:
         if: matrix.platform == 'linux-x64'
         shell: bash
         run: |
+          # ORT 预编译静态库由较新工具链构建（引用 __isoc23_* / GCC 13 的
+          # libstdc++ 符号），只能在 ubuntu-latest 上静态链接，所以基线就是
+          # 构建机自身的 glibc。这里断言没有比构建机更新的符号版本。
+          host=$(ldd --version | head -1 | grep -oE '[0-9]+\.[0-9]+$')
           highest=$(readelf --version-info bin/codeidx-mcp | grep -oE 'GLIBC_[0-9]+(\.[0-9]+)+' | sort -V | tail -1)
-          echo "highest glibc: $highest"
-          test "$(printf '%s\n' GLIBC_2.35 "$highest" | sort -V | tail -1)" = GLIBC_2.35
+          echo "host glibc: $host / highest symbol: $highest"
+          test "$(printf '%s\n' "GLIBC_$host" "$highest" | sort -V | tail -1)" = "GLIBC_$host"
       - name: 强制冒烟（真实向量，禁止降级）
         shell: bash
         env:

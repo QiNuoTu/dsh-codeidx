@@ -30,14 +30,16 @@ node scripts/check-render.cjs     # 面板渲染
 | platform | runner | 引擎产物 |
 |---|---|---|
 | `win32-x64` | `windows-latest` | `engine/target/release/codeidx-mcp.exe` |
-| `linux-x64` | `ubuntu-22.04` | `engine/target/release/codeidx-mcp` |
+| `linux-x64` | `ubuntu-latest`（24.04） | `engine/target/release/codeidx-mcp` |
 | `darwin-arm64` | `macos-latest` | `engine/target/release/codeidx-mcp` |
 
 每个平台都按同一顺序走：
 
 1. `cargo build --release --bin codeidx-mcp`（`engine/Cargo.toml` 里 fastembed 用 `ort-download-binaries-rustls-tls`：ORT 随构建下载并**静态链接**，产物自包含）。
 2. 把引擎拷进 `bin/`（Unix 加 `chmod +x`）。
-3. **Linux 额外**做 glibc 基线检查：二进制引用的最高 `GLIBC_x.y` 必须恰好是 `GLIBC_2.35`，超出会让老发行版直接跑不起来。
+3. **Linux 额外**做 glibc 基线检查：二进制引用的最高 `GLIBC_x.y` 不得高于构建机自身的 glibc。
+   > ORT 的预编译静态库由较新工具链构建（引用 `__isoc23_*` 与 GCC 13 的 libstdc++ 符号），在 ubuntu-22.04（glibc 2.35）上**链接会失败**，因此 Linux 构建机固定为 `ubuntu-latest`（当前 glibc 2.39）。
+   > 代价：Linux 发行版需要 glibc ≥ 2.39（Ubuntu 24.04+ / Debian 13+ / Fedora 40+）。要覆盖更老的发行版，得自己用对应工具链重编 ORT 静态库。
 4. **强制冒烟** `scripts/smoke-strict.mjs`：真实向量 + 混合检索，任何降级都算失败（见下）。
 5. `scripts/package-release.cjs <platform>` 打出 zip 与 `.sha256`，并跑一遍 `check-manifest`。
 6. 上传 artifact `release-<platform>`。
