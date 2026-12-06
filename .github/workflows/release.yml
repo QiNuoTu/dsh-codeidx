@@ -120,6 +120,62 @@ jobs:
           name: release-${{ matrix.platform }}
           path: dist/dsh-codeidx-*-${{ matrix.platform }}.zip*
           if-no-files-found: error
+      - name: 暂存 npm 平台子包
+        run: node scripts/npm-stage.mjs ${{ matrix.platform }}
+      - name: 打包 npm 平台子包
+        run: npm pack ./npm-dist/${{ matrix.platform }} --pack-destination npm-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-${{ matrix.platform }}
+          path: npm-dist/*.tgz
+          if-no-files-found: error
+
+  npm:
+    # 只有推 v* 标签才发 npm；手动触发（workflow_dispatch）只构建、不发布。
+    # needs 保证三平台全部通过才发，任一平台失败则整体不发。
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    name: 发布 npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org/
+      - uses: actions/download-artifact@v4
+        with:
+          path: npm-dist
+          merge-multiple: true
+      - name: 校验标签与版本一致
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          test "v$V" = "${GITHUB_REF_NAME}" || { echo "::error::tag ${GITHUB_REF_NAME} != package v$V"; exit 1; }
+      - name: 发布到 npm
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          V=$(node -p "require('./package.json').version")
+          PLATFORMS=$(node -p "Object.keys(require('./package.json').optionalDependencies).map(n=>n.replace('dsh-codeidx-','')).join(' ')")
+          npm pack --pack-destination npm-dist
+          ls -l ./npm-dist/*.tgz
+          for p in $PLATFORMS; do
+            test -f "npm-dist/dsh-codeidx-${p}-${V}.tgz" || { echo "::error::missing platform package ${p}"; exit 1; }
+          done
+          test -f "npm-dist/dsh-codeidx-${V}.tgz" || { echo "::error::missing main package"; exit 1; }
+          # 已发过的版本跳过，失败后可直接重跑；平台子包先发，主包最后发。
+          publish() {
+            local name=$1 file=$2
+            if npm view "${name}@${V}" version >/dev/null 2>&1; then echo "skip ${name}@${V} (already published)"; return; fi
+            npm publish "$file" --access public
+          }
+          for p in $PLATFORMS; do publish "dsh-codeidx-${p}" "npm-dist/dsh-codeidx-${p}-${V}.tgz"; done
+          publish "dsh-codeidx" "npm-dist/dsh-codeidx-${V}.tgz"
 
   release:
     needs: build

@@ -14,7 +14,17 @@ assert.equal(pkg.name, "dsh-codeidx");
 assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml");
 assert.equal(pkg.dsh.client.platform, "web");
 assert.equal(pkg.exports["./client"], "./lib/client.js");
-for (const dir of ["bin", "models", "scripts"]) assert.ok(pkg.files.includes(dir), dir + " must ship");
+for (const dir of ["lib", "scripts", "docs"]) assert.ok(pkg.files.includes(dir), dir + " must ship");
+// npm 形态：引擎在平台子包里、模型由用户自备，主包都不带。
+for (const dir of ["bin", "models", "engine"]) assert.ok(!pkg.files.includes(dir), dir + " must NOT ship in the npm main package");
+assert.deepEqual(
+  Object.keys(pkg.optionalDependencies).sort(),
+  ["dsh-codeidx-darwin-arm64", "dsh-codeidx-linux-x64", "dsh-codeidx-win32-x64"],
+  "one optional dependency per supported platform",
+);
+for (const [name, version] of Object.entries(pkg.optionalDependencies)) {
+  assert.equal(version, pkg.version, name + " must track the main package version");
+}
 
 const patch = read("cordis.patch.yml");
 assert.match(patch, /id:\s*dsh-codeidx/);

@@ -1,6 +1,6 @@
 # 发布流程
 
-一次发布 = 打 tag（或手动触发）→ CI 在三平台各自编译引擎、跑强制冒烟、打包 → 汇成一个 GitHub Release。全部步骤在 CI 里完成，本地不需要交叉编译。
+一次发布 = 打 tag（或手动触发）→ CI 在三平台各自编译引擎、跑强制冒烟、打包 → 汇成一个 GitHub Release；**推 tag 时还会发到 npm**（主包 + 三个平台子包）。全部步骤在 CI 里完成，本地不需要交叉编译。
 
 ## 触发
 
@@ -8,6 +8,8 @@
 
 1. **推 tag**（常规）：`git tag v0.1.0 && git push origin v0.1.0`。
 2. **手动**（重发/补发）：Actions → **Release** → *Run workflow* → 填版本号（不含 `v`，例如 `0.1.0`）。目标 tag 已存在时沿用，发布 Job 用 `gh release upload --clobber` 覆盖资产。
+
+**手动触发只构建、不发 npm**（`npm` job 的条件是 `startsWith(github.ref, 'refs/tags/v')`）。想先预演再发，就用手动触发跑一遍。
 
 ## 版本一致性
 
@@ -23,6 +25,7 @@
 node scripts/check-manifest.cjs   # 清单 / 打包依赖
 node scripts/check-graph.cjs      # 台账投影与布局
 node scripts/check-render.cjs     # 面板渲染
+node scripts/check-model.cjs      # 嵌入模型检测（齐全 / 没装 / 半截 / 补齐）
 ```
 
 ### 2. `build` — 三平台打包
@@ -43,10 +46,23 @@ node scripts/check-render.cjs     # 面板渲染
 4. **强制冒烟** `scripts/smoke-strict.mjs`：真实向量 + 混合检索，任何降级都算失败（见下）。
 5. `scripts/package-release.cjs <platform>` 打出 zip 与 `.sha256`，并跑一遍 `check-manifest`。
 6. 上传 artifact `release-<platform>`。
+7. `scripts/npm-stage.mjs <platform>` 暂存该平台的 npm 子包并 `npm pack`，上传 artifact `npm-<platform>`。
 
-### 3. `release` — 汇总发布
+### 3. `release` — 汇总发布 GitHub Release
 
 下载全部 artifact（`merge-multiple`），`gh release create` 建 Release；已存在则 `--clobber` 覆盖同名资产。
+
+### 4. `npm` — 发布到 npm（仅推 tag 时）
+
+`needs: build`，三平台全部成功才会跑；条件是推 `v*` 标签。步骤：
+
+1. 校验标签与 `package.json` 版本一致；
+2. 下载 `npm-*` artifact，`npm pack` 出主包；
+3. 断言三个平台子包 + 主包共四个 tarball 都在；
+4. **先发平台子包，最后发主包**；已发布的版本自动跳过，所以失败后可以直接重跑；
+5. 认证用仓库 Secrets 的 `NPM_TOKEN`（npm Automation token，可绕过 2FA）。
+
+**主包不带 `bin/` 与 `models/`**：引擎按平台拆成 `dsh-codeidx-<platform>` 子包（`optionalDependencies` 让 npm 只装当前平台那一个），模型由用户按 README 自行下载。`scripts/verify.mjs` 会断言这两点，别把 `bin`/`models` 加回 `files`。
 
 ## 冒烟门槛（`scripts/smoke-strict.mjs`）
 
@@ -71,7 +87,16 @@ dsh-codeidx-<版本>-darwin-arm64.zip / .zip.sha256
 
 zip 内是可直接安装的插件目录（`bin/`、`models/`、`lib/`、`scripts/`、`package.json`、`cordis.patch.yml` 等）；sha256 文件是 `<hash>  <文件名>` 两列格式，`sha256sum -c` 可直接校验。
 
-**不发布 darwin-x64**：上游 ORT 预编译产物只覆盖 arm64，Intel Mac 需要自行构建引擎替换 `bin/`。
+**不发布 darwin-x64**：上游 ORT 预编译产物只覆盖 arm64，Intel Mac 需要自行构建引擎替换 `bin/`（[Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)）。
+
+npm 侧每个平台多一个 tarball，加主包共四个：
+
+```
+dsh-codeidx-linux-x64-<版本>.tgz
+dsh-codeidx-win32-x64-<版本>.tgz
+dsh-codeidx-darwin-arm64-<版本>.tgz
+dsh-codeidx-<版本>.tgz              # 主包，不含 bin/ 与 models/
+```
 
 ## 发布后验证
 
@@ -85,6 +110,7 @@ zip 内是可直接安装的插件目录（`bin/`、`models/`、`lib/`、`script
    ```
 
 4. 解压 win zip，跑 `pwsh -File scripts/attach-profile.ps1`，确认插件页出现 `dsh-codeidx` 行并能打开（详见 README 的「安装」）。
+5. npm 侧：`npm view dsh-codeidx version` 与三个子包 `npm view dsh-codeidx-<platform> version` 都应等于新版本；再在空目录 `npm install dsh-codeidx`，确认只装了主包和当前平台子包，且引擎能启动。
 
 ## 回滚
 

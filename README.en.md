@@ -5,7 +5,7 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.1.0-blue" alt="version 0.1.0"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.2.0-blue" alt="version 0.2.0"></a>
   <a href="#install"><img src="https://img.shields.io/badge/DSH-%3E%3D0.2.0%20%3C0.3.0-6e40c9" alt="DSH &gt;=0.2.0 &lt;0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#overview"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
@@ -52,6 +52,20 @@ Since 0.2.2 `mount_project` is **asynchronous**: a call waits at most `wait_ms` 
 
 ## Install
 
+Three ways; pick one.
+
+### npm
+
+```sh
+npm install dsh-codeidx
+```
+
+The main package only carries the plugin itself. The engine ships as per-platform packages (`dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`) and npm installs only the one matching your platform. **The model is not part of any npm package** — download it once per [Embedding model](#embedding-model-vector-search-only); without it everything works except vector search.
+
+Supported: Linux x64 (glibc ≥ 2.39), Windows x64, macOS Apple Silicon. No prebuilt Intel Mac package yet (see [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)).
+
+### DSH Plugins page
+
 Paste the repository URL into the install box on the DSH **Plugins page** — one click:
 
 ```
@@ -60,13 +74,15 @@ https://github.com/QiNuoTu/dsh-codeidx
 
 The `owner/repo` shorthand (`QiNuoTu/dsh-codeidx`) and `github:` form work too. The installer fetches the repo via pnpm; engine and model are included, and the plugin hot-loads after install. Refresh the page to see the Index tab. Requires git on PATH.
 
+### Release zip
+
 Alternatively, download the package for your platform from [Releases](https://github.com/QiNuoTu/dsh-codeidx/releases), extract, and wire it up:
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.1.0-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.1.0-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.1.0-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.2.0-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.2.0-linux-x64.zip` |
+| macOS arm64 | `dsh-codeidx-0.2.0-darwin-arm64.zip` |
 
 Every zip has a matching `.sha256` file; `sha256sum -c` verifies it directly. On Windows, run:
 
