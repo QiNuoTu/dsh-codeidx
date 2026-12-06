@@ -62,7 +62,9 @@ node scripts/check-model.cjs      # 嵌入模型检测（齐全 / 没装 / 半�
 4. **先发平台子包，最后发主包**；已发布的版本自动跳过，所以失败后可以直接重跑；
 5. 认证用仓库 Secrets 的 `NPM_TOKEN`（npm Automation token，可绕过 2FA）。
 
-**主包不带 `bin/` 与 `models/`**：引擎按平台拆成 `dsh-codeidx-<platform>` 子包（`optionalDependencies` 让 npm 只装当前平台那一个），模型由用户按 README 自行下载。`scripts/verify.mjs` 会断言这两点，别把 `bin`/`models` 加回 `files`。
+**主包不带 `bin/` 与 `models/`**：引擎按平台拆成 `@thatgfsj/dsh-codeidx-<platform>` 子包（`optionalDependencies` 让 npm 只装当前平台那一个），模型由用户按 README 自行下载。
+
+平台子包挂在 `@thatgfsj` scope 下是有原因的：不带 scope 的一串相似新包名（`dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`）会被 npm 的启发式判成抢注，直接 403 `Package name triggered spam detection`。用户可见的安装命令仍然是 `npm install dsh-codeidx`。`scripts/verify.mjs` 会断言这两点，别把 `bin`/`models` 加回 `files`。
 
 ## 冒烟门槛（`scripts/smoke-strict.mjs`）
 
@@ -92,10 +94,10 @@ zip 内是可直接安装的插件目录（`bin/`、`models/`、`lib/`、`script
 npm 侧每个平台多一个 tarball，加主包共四个：
 
 ```
-dsh-codeidx-linux-x64-<版本>.tgz
-dsh-codeidx-win32-x64-<版本>.tgz
-dsh-codeidx-darwin-arm64-<版本>.tgz
-dsh-codeidx-<版本>.tgz              # 主包，不含 bin/ 与 models/
+thatgfsj-dsh-codeidx-linux-x64-<版本>.tgz      # @thatgfsj/dsh-codeidx-linux-x64
+thatgfsj-dsh-codeidx-win32-x64-<版本>.tgz      # @thatgfsj/dsh-codeidx-win32-x64
+thatgfsj-dsh-codeidx-darwin-arm64-<版本>.tgz   # @thatgfsj/dsh-codeidx-darwin-arm64
+dsh-codeidx-<版本>.tgz                          # 主包（不带 scope），不含 bin/ 与 models/
 ```
 
 ## 发布后验证

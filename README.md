@@ -60,7 +60,7 @@ dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发�
 npm install dsh-codeidx
 ```
 
-主包只带插件本体；引擎按平台拆成子包 `dsh-codeidx-linux-x64` / `dsh-codeidx-win32-x64` / `dsh-codeidx-darwin-arm64`，npm 只装与当前平台匹配的那一个。**模型不随 npm 包分发**，需要按[嵌入模型](#嵌入模型只有向量检索需要)下载一次——不装也能用，只是没有向量检索。
+主包只带插件本体；引擎按平台拆成子包 `@thatgfsj/dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`（只是内部依赖，不用手动装），npm 只装与当前平台匹配的那一个。**模型不随 npm 包分发**，需要按[嵌入模型](#嵌入模型只有向量检索需要)下载一次——不装也能用，只是没有向量检索。
 
 支持 Linux x64（glibc ≥ 2.39）、Windows x64、macOS Apple Silicon；Intel Mac 暂无预编译包（见 [#8](https://github.com/QiNuoTu/dsh-codeidx/issues/8) 相关议题与 [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)）。
 

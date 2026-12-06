@@ -60,7 +60,7 @@ Three ways; pick one.
 npm install dsh-codeidx
 ```
 
-The main package only carries the plugin itself. The engine ships as per-platform packages (`dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`) and npm installs only the one matching your platform. **The model is not part of any npm package** — download it once per [Embedding model](#embedding-model-vector-search-only); without it everything works except vector search.
+The main package only carries the plugin itself. The engine ships as per-platform packages (`@thatgfsj/dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`, internal dependencies you never name yourself) and npm installs only the one matching your platform. **The model is not part of any npm package** — download it once per [Embedding model](#embedding-model-vector-search-only); without it everything works except vector search.
 
 Supported: Linux x64 (glibc ≥ 2.39), Windows x64, macOS Apple Silicon. No prebuilt Intel Mac package yet (see [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)).
 

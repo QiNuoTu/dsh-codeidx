@@ -42,9 +42,9 @@
     "verify": "node scripts/verify.mjs"
   },
   "optionalDependencies": {
-    "dsh-codeidx-linux-x64": "0.2.0",
-    "dsh-codeidx-win32-x64": "0.2.0",
-    "dsh-codeidx-darwin-arm64": "0.2.0"
+    "@thatgfsj/dsh-codeidx-linux-x64": "0.2.0",
+    "@thatgfsj/dsh-codeidx-win32-x64": "0.2.0",
+    "@thatgfsj/dsh-codeidx-darwin-arm64": "0.2.0"
   },
   "publishConfig": {
     "access": "public",
