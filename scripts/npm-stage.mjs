@@ -16,14 +16,18 @@ const PLATFORMS = {
   "darwin-arm64": { os: "darwin", cpu: "arm64" },
 };
 
+/** 平台子包挂在已存在的 scope 下：不带 scope 的一串相似包名会被 npm 判为 spam。 */
+const SCOPE = "@thatgfsj/";
+
 const platform = process.argv[2];
 const dest = resolve(process.argv[3] || join(root, "npm-dist", platform || ""));
 const spec = PLATFORMS[platform];
 if (!spec) throw Error("usage: node scripts/npm-stage.mjs <" + Object.keys(PLATFORMS).join("|") + "> [dest]");
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-if (!pkg.optionalDependencies || !Object.hasOwn(pkg.optionalDependencies, "dsh-codeidx-" + platform)) {
-  throw Error("package.json optionalDependencies is missing dsh-codeidx-" + platform);
+const packageName = SCOPE + "dsh-codeidx-" + platform;
+if (!pkg.optionalDependencies || !Object.hasOwn(pkg.optionalDependencies, packageName)) {
+  throw Error("package.json optionalDependencies is missing " + packageName);
 }
 if (!existsSync(join(root, "LICENSE"))) throw Error("LICENSE missing");
 
@@ -47,7 +51,7 @@ writeFileSync(join(dest, "README.md"), [
 ].join("\n"));
 
 writeFileSync(join(dest, "package.json"), JSON.stringify({
-  name: "dsh-codeidx-" + platform,
+  name: packageName,
   version: pkg.version,
   description: "codeidx engine for dsh-codeidx on " + platform,
   license: pkg.license,
@@ -59,4 +63,4 @@ writeFileSync(join(dest, "package.json"), JSON.stringify({
   publishConfig: { access: "public", registry: "https://registry.npmjs.org/" },
 }, null, 2) + "\n");
 
-console.log("staged dsh-codeidx-" + platform + "@" + pkg.version);
+console.log("staged " + packageName + "@" + pkg.version);

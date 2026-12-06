@@ -161,11 +161,14 @@ jobs:
         run: |
           set -euo pipefail
           V=$(node -p "require('./package.json').version")
-          PLATFORMS=$(node -p "Object.keys(require('./package.json').optionalDependencies).map(n=>n.replace('dsh-codeidx-','')).join(' ')")
+          PLATFORMS=$(node -p "Object.keys(require('./package.json').optionalDependencies).join(' ')")
           npm pack --pack-destination npm-dist
           ls -l ./npm-dist/*.tgz
+          # scoped 包 `npm pack` 产出的文件名是 `<scope去@>-<name>-<version>.tgz`。
+          tarball() { echo "$1" | sed -E 's#^@##; s#/#-#'; }
           for p in $PLATFORMS; do
-            test -f "npm-dist/dsh-codeidx-${p}-${V}.tgz" || { echo "::error::missing platform package ${p}"; exit 1; }
+            f="${p}-${V}.tgz"; f="$(tarball "$f")"
+            test -f "npm-dist/$f" || { echo "::error::missing ${p} (expected $f)"; exit 1; }
           done
           test -f "npm-dist/dsh-codeidx-${V}.tgz" || { echo "::error::missing main package"; exit 1; }
           # 平台子包先发，主包最后发。
@@ -200,9 +203,9 @@ jobs:
             echo "::error::could not publish ${name}@${V}"
             return 1
           }
-          PLATFORM_FILES=""
           for p in $PLATFORMS; do
-            publish "dsh-codeidx-${p}" "dsh-codeidx-${p}-${V}.tgz" || exit 1
+            f="${p}-${V}.tgz"; f="$(tarball "$f")"
+            publish "$p" "$f" || exit 1
             sleep 20
           done
           publish "dsh-codeidx" "dsh-codeidx-${V}.tgz" || exit 1
