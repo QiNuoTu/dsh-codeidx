@@ -27,7 +27,7 @@
 
 dsh-codeidx is **designed exclusively for DeepSeek Harness**: it is not a general-purpose codeidx distribution, but the layer that assembles codeidx into DSH — MCP registration, per-session ledger, and the visualization panel all depend on DSH's host capabilities and cannot run standalone outside DSH. To use codeidx on the command line or in another tool, take the [upstream](#engine-source) directly.
 
-The engine source is vendored under `engine/`, currently from upstream **v0.2.2**; this repo only handles what distribution needs — multi-platform builds, static ONNX Runtime linking, and a strict smoke gate. Engine and embedding model ship with the package, so installation needs no extra downloads.
+The engine source is vendored under `engine/`, currently from upstream **v0.2.2**; this repo only handles what distribution needs — multi-platform builds, static ONNX Runtime linking, and a strict smoke gate. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads.
 
 **Runtime**: supports DeepSeek Harness `>=0.2.0 <0.3.0` (see `engines.dsh` in `package.json`, i.e. DSH 0.2.x) and Node.js `>=22`; engines are published per platform: Windows x64, Linux x64, macOS arm64 (Apple Silicon).
 
@@ -78,6 +78,43 @@ pwsh -File scripts/detach-profile.ps1     # revert everything if something break
 Linux and macOS have no attach script yet — do the same three things by hand: add `"dsh-codeidx": "link:<extracted dir>"` to the profile's `package.json`, add `dsh-codeidx` to `dsh.profile.bundles`, and create a symlink for it under the profile's `node_modules`.
 
 Then enable the `dsh-codeidx` row on the Plugins page.
+
+### Embedding model (vector search only)
+
+Keyword search works right after install; **vector search needs an ONNX embedding model** (bge-small-zh-v1.5, ~90MB). Installing from this repo or from a Release zip already includes it, so you can skip this section.
+
+Without the model the plugin still starts and all 14 tools work — only vector search is unavailable. The header chip, the panel's session overview, and the Plugins page all say the model is missing and how to get it.
+
+One-command download (ModelScope by default, into `~/.cache/codeidx-mcp`):
+
+```sh
+node scripts/fetch-model.cjs                      # ModelScope
+node scripts/fetch-model.cjs --source huggingface # HuggingFace
+node scripts/fetch-model.cjs --dir D:/models      # custom cache root (point HF_HOME at it too)
+```
+
+Manual download — the same model is mirrored on ModelScope <https://modelscope.cn/models/Xenova/bge-small-zh-v1.5> and HuggingFace <https://huggingface.co/Xenova/bge-small-zh-v1.5>. You need these five files:
+
+```
+onnx/model.onnx
+tokenizer.json
+config.json
+special_tokens_map.json
+tokenizer_config.json
+```
+
+Lay them out the way hf-hub expects. `<cache>` defaults to `~/.cache/codeidx-mcp`; `<rev>` is `modelscope-master` for the ModelScope source and `main` for HuggingFace:
+
+```
+<cache>/models--Xenova--bge-small-zh-v1.5/refs/main          # file content is <rev>
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/onnx/model.onnx
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/tokenizer.json
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/config.json
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/special_tokens_map.json
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/tokenizer_config.json
+```
+
+No need to reinstall the plugin afterwards: the next mount picks up the vectors.
 
 ## Usage
 

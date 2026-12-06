@@ -27,7 +27,7 @@
 
 dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发行版，而是把 codeidx 装配进 DSH 的那一层——MCP 注册、会话台账、可视化面板都依赖 DSH 的宿主能力，脱离 DSH 无法单独运行。想在命令行或别的工具里用 codeidx，请直接取[上游](#引擎来源)。
 
-引擎源码 vendored 在 `engine/`，当前基线是上游 **v0.2.2**；本仓库只做发行侧的必要改动（多平台构建、ONNX Runtime 静态链接、冒烟门槛）。引擎和嵌入模型随包分发，装完即用，不需要额外下载。
+引擎源码 vendored 在 `engine/`，当前基线是上游 **v0.2.2**；本仓库只做发行侧的必要改动（多平台构建、ONNX Runtime 静态链接、冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载。
 
 **运行环境**：支持 DeepSeek Harness `>=0.2.0 <0.3.0`（见 `package.json` 的 `engines.dsh`，即 DSH 0.2.x），Node.js `>=22`；引擎按平台分发：Windows x64、Linux x64、macOS arm64（Apple Silicon）。
 
@@ -78,6 +78,45 @@ pwsh -File scripts/detach-profile.ps1     # 出问题时全部撤回
 Linux / macOS 暂无对应的 attach 脚本，按同样三件事手动接入：profile 的 `package.json` 里加 `"dsh-codeidx": "link:<解压目录>"`、把 `dsh-codeidx` 加进 `dsh.profile.bundles`、在 profile 的 `node_modules` 下建软链。
 
 装好后在插件页把 `dsh-codeidx` 这一行打开（`enabled`）。
+
+### 嵌入模型（只有向量检索需要）
+
+关键词检索装完就能用；**向量检索需要一份 ONNX 嵌入模型**（bge-small-zh-v1.5，约 90MB）。从仓库安装或下载 Release 包时模型已随包提供，可跳过这一节。
+
+没装模型时插件照常启动，14 个工具都能用，只是向量检索不可用：顶栏胶囊、面板「会话概览」和插件页都会提示缺模型与下载方式。
+
+一键下载（默认走魔搭，落到 `~/.cache/codeidx-mcp`）：
+
+```sh
+node scripts/fetch-model.cjs                      # 魔搭
+node scripts/fetch-model.cjs --source huggingface # HuggingFace
+node scripts/fetch-model.cjs --dir D:/models      # 换缓存目录（用时设 HF_HOME 指向同一目录）
+```
+
+手动下载：同一份模型两个地址任选其一——魔搭 <https://modelscope.cn/models/Xenova/bge-small-zh-v1.5>、HuggingFace <https://huggingface.co/Xenova/bge-small-zh-v1.5>。
+
+需要这 5 个文件：
+
+```
+onnx/model.onnx
+tokenizer.json
+config.json
+special_tokens_map.json
+tokenizer_config.json
+```
+
+按 hf-hub 的缓存布局摆放。`<cache>` 默认 `~/.cache/codeidx-mcp`；`<rev>` 魔搭来源写 `modelscope-master`，HuggingFace 来源写 `main`：
+
+```
+<cache>/models--Xenova--bge-small-zh-v1.5/refs/main          # 文件内容就是 <rev>
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/onnx/model.onnx
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/tokenizer.json
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/config.json
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/special_tokens_map.json
+<cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/tokenizer_config.json
+```
+
+放好后不用重装插件，下一次挂载就会用上向量。
 
 ## 使用
 
