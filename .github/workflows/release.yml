@@ -168,17 +168,44 @@ jobs:
             test -f "npm-dist/dsh-codeidx-${p}-${V}.tgz" || { echo "::error::missing platform package ${p}"; exit 1; }
           done
           test -f "npm-dist/dsh-codeidx-${V}.tgz" || { echo "::error::missing main package"; exit 1; }
-          # 已发过的版本跳过，失败后可直接重跑；平台子包先发，主包最后发。
-          # 必须在目录内用裸文件名（或 ./ 前缀）：npm 会把带斜杠的相对路径当成
-          # GitHub 简写 <owner>/<repo>，转而去 ssh 拉不存在的仓库。
+          # 平台子包先发，主包最后发。
+          # 必须在目录内用 ./ 前缀：npm 会把带斜杠的相对路径当成 GitHub 简写 <owner>/<repo>。
           cd npm-dist
           publish() {
-            local name=$1 file=$2
-            if npm view "${name}@${V}" version >/dev/null 2>&1; then echo "skip ${name}@${V} (already published)"; return; fi
-            npm publish "./$file" --access public
+            local name=$1 file=$2 out attempt
+            # 已发布就跳过（CDN 同步有延迟，npm view 可能看不到，所以下面还要兜 409）。
+            if npm view "${name}@${V}" version >/dev/null 2>&1; then
+              echo "skip ${name}@${V} (already published)"
+              return 0
+            fi
+            for attempt in 1 2 3; do
+              if out=$(npm publish "./$file" --access public 2>&1); then
+                echo "$out" | tail -3
+                return 0
+              fi
+              # 409 / previously staged：这个版本已经在 registry 上，重跑时属于正常情况。
+              if echo "$out" | grep -qE 'E409|Cannot publish over|previously staged'; then
+                echo "already on the registry: ${name}@${V}"
+                return 0
+              fi
+              # 新包连发容易触发 npm 的启发式，退避后重试。
+              if echo "$out" | grep -q 'spam detection'; then
+                echo "spam detection on ${name} (attempt $attempt); backing off"
+                sleep $((attempt * 60))
+                continue
+              fi
+              echo "$out" | tail -20
+              return 1
+            done
+            echo "::error::could not publish ${name}@${V}"
+            return 1
           }
-          for p in $PLATFORMS; do publish "dsh-codeidx-${p}" "dsh-codeidx-${p}-${V}.tgz"; done
-          publish "dsh-codeidx" "dsh-codeidx-${V}.tgz"
+          PLATFORM_FILES=""
+          for p in $PLATFORMS; do
+            publish "dsh-codeidx-${p}" "dsh-codeidx-${p}-${V}.tgz" || exit 1
+            sleep 20
+          done
+          publish "dsh-codeidx" "dsh-codeidx-${V}.tgz" || exit 1
 
   release:
     needs: build
