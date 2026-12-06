@@ -5,7 +5,7 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.1.0-blue" alt="version 0.1.0"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.2.0-blue" alt="version 0.2.0"></a>
   <a href="#安装"><img src="https://img.shields.io/badge/DSH-%3E%3D0.2.0%20%3C0.3.0-6e40c9" alt="DSH &gt;=0.2.0 &lt;0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#简介"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
@@ -52,6 +52,20 @@ dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发�
 
 ## 安装
 
+三种方式，任选一种。
+
+### npm
+
+```sh
+npm install dsh-codeidx
+```
+
+主包只带插件本体；引擎按平台拆成子包 `dsh-codeidx-linux-x64` / `dsh-codeidx-win32-x64` / `dsh-codeidx-darwin-arm64`，npm 只装与当前平台匹配的那一个。**模型不随 npm 包分发**，需要按[嵌入模型](#嵌入模型只有向量检索需要)下载一次——不装也能用，只是没有向量检索。
+
+支持 Linux x64（glibc ≥ 2.39）、Windows x64、macOS Apple Silicon；Intel Mac 暂无预编译包（见 [#8](https://github.com/QiNuoTu/dsh-codeidx/issues/8) 相关议题与 [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)）。
+
+### DSH 插件页
+
 在 DSH **插件页**的安装框里粘贴仓库地址，一键安装：
 
 ```
@@ -60,13 +74,15 @@ https://github.com/QiNuoTu/dsh-codeidx
 
 `owner/repo` 简写（`QiNuoTu/dsh-codeidx`）和 `github:` 形态同样可用。安装器走 pnpm 拉取仓库，引擎与模型都在仓库里，装完热加载；带客户端 UI，刷新页面即可看到「索引」标签页。需要本机 PATH 上有 git。
 
+### Release 包
+
 也可以下载 [Releases](https://github.com/QiNuoTu/dsh-codeidx/releases) 里对应平台的包，解压后接入：
 
 | 平台 | 包名 |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.1.0-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.1.0-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.1.0-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.2.0-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.2.0-linux-x64.zip` |
+| macOS arm64 | `dsh-codeidx-0.2.0-darwin-arm64.zip` |
 
 每个 zip 旁边有同名 `.sha256`，`sha256sum -c` 可直接校验。Windows 解压后运行：
 
