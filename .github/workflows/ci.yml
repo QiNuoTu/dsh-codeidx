@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/check-manifest.cjs
       - run: node scripts/check-graph.cjs
       - run: node scripts/check-render.cjs
+      - run: node scripts/check-model.cjs
 
   engine-build:
     name: 引擎构建 (${{ matrix.os }})
