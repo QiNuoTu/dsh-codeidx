@@ -169,13 +169,16 @@ jobs:
           done
           test -f "npm-dist/dsh-codeidx-${V}.tgz" || { echo "::error::missing main package"; exit 1; }
           # 已发过的版本跳过，失败后可直接重跑；平台子包先发，主包最后发。
+          # 必须在目录内用裸文件名（或 ./ 前缀）：npm 会把带斜杠的相对路径当成
+          # GitHub 简写 <owner>/<repo>，转而去 ssh 拉不存在的仓库。
+          cd npm-dist
           publish() {
             local name=$1 file=$2
             if npm view "${name}@${V}" version >/dev/null 2>&1; then echo "skip ${name}@${V} (already published)"; return; fi
-            npm publish "$file" --access public
+            npm publish "./$file" --access public
           }
-          for p in $PLATFORMS; do publish "dsh-codeidx-${p}" "npm-dist/dsh-codeidx-${p}-${V}.tgz"; done
-          publish "dsh-codeidx" "npm-dist/dsh-codeidx-${V}.tgz"
+          for p in $PLATFORMS; do publish "dsh-codeidx-${p}" "dsh-codeidx-${p}-${V}.tgz"; done
+          publish "dsh-codeidx" "dsh-codeidx-${V}.tgz"
 
   release:
     needs: build
