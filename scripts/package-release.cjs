@@ -28,7 +28,7 @@ const COMMON_FILES = [
   "scripts/preview.cjs", "scripts/package-release.cjs",
   // 文档：README 里指向的相对链接（RELEASE.md / docs/DEVELOPMENT.md / docs/images/*）
   // 在解压后的包里也要能打开，否则就是死链。
-  "RELEASE.md", "docs",
+  "RELEASE.md", "CHANGELOG.md", "docs",
 ];
 const BIN_FILES = IS_WIN
   ? ["bin/codeidx-mcp.exe", "bin/onnxruntime.dll", "bin/onnxruntime_providers_shared.dll"]

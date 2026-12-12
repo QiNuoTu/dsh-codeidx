@@ -15,6 +15,7 @@ assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml");
 assert.equal(pkg.dsh.client.platform, "web");
 assert.equal(pkg.exports["./client"], "./lib/client.js");
 for (const dir of ["lib", "scripts", "docs"]) assert.ok(pkg.files.includes(dir), dir + " must ship");
+assert.ok(pkg.files.includes("CHANGELOG.md"), "changelog must ship in the plugin package");
 // npm 形态：引擎在平台子包里、模型由用户自备，主包都不带。
 for (const dir of ["bin", "models", "engine"]) assert.ok(!pkg.files.includes(dir), dir + " must NOT ship in the npm main package");
 // 平台子包挂在 @thatgfsj scope 下：不带 scope 的一串相似新包名会被 npm 判为 spam。

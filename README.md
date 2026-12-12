@@ -5,7 +5,7 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.2.0-blue" alt="version 0.2.0"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.2.1-blue" alt="version 0.2.1"></a>
   <a href="#安装"><img src="https://img.shields.io/badge/DSH-%3E%3D0.2.0%20%3C0.3.0-6e40c9" alt="DSH &gt;=0.2.0 &lt;0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#简介"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
@@ -19,7 +19,7 @@
 
 <p align="center"><b>它对 AI 有什么用</b>：把「整库通读」换成「按需精确取用」——AI 先用仓库地图定位文件、用符号检索直接命中定义与实现、用调用链摸清上下游，只把命中的符号正文读进上下文，于是大仓库里少翻文件、少猜路径、少幻觉，token 花在真正的代码上。</p>
 
-<p align="center"><a href="README.en.md">English</a> · <a href="#安装">安装</a> · <a href="#面板">面板</a> · <a href="#已知约束">已知约束</a></p>
+<p align="center"><a href="README.en.md">English</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="#安装">安装</a> · <a href="#面板">面板</a> · <a href="#已知约束">已知约束</a></p>
 
 ![索引面板：星图视图](docs/images/panel-star-map.png)
 
@@ -27,7 +27,7 @@
 
 dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发行版，而是把 codeidx 装配进 DSH 的那一层——MCP 注册、会话台账、可视化面板都依赖 DSH 的宿主能力，脱离 DSH 无法单独运行。想在命令行或别的工具里用 codeidx，请直接取[上游](#引擎来源)。
 
-引擎源码 vendored 在 `engine/`，当前基线正同步上游 **v0.2.3**；本仓库保留 DSH 发行定制（多平台构建、ONNX Runtime 静态链接、包内模型、面板和冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载。
+插件版本为 **0.2.1**，包含上游 codeidx 引擎 **v0.2.3**。引擎源码 vendored 在 `engine/`；本仓库保留 DSH 发行定制（多平台构建、ONNX Runtime 静态链接、包内模型、面板和冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载。
 
 **运行环境**：支持 DeepSeek Harness `>=0.2.0 <0.3.0`（见 `package.json` 的 `engines.dsh`，即 DSH 0.2.x），Node.js `>=22`；引擎按平台分发：Windows x64、Linux x64、macOS arm64（Apple Silicon）。
 
@@ -44,7 +44,7 @@ dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发�
 
 索引全部在 SQLite `:memory:`，不向项目目录写缓存；停用插件即撤回工具。参数与返回格式见 `engine/README.md`（上游文档随源码一起 vendored）。
 
-`mount_project` 自 0.2.2 起是**异步**的：调用最多等 `wait_ms`（默认 30 s），没建完就返回 `status=mounting` 与进度，后台继续构建；用同一路径再调一次即接续同一任务，不会重复构建。
+`mount_project` 自 0.2.2 起是**异步**的：调用最多等 `wait_ms`（默认 30 s），没建完就返回 `status=mounting` 与进度，后台继续构建；用同一路径再调一次即接续同一任务，不会重复构建。v0.2.3 起，同一 MCP 连接在等待期间仍可查询 `list_mounted_projects` 或调用 `unmount_project` 取消；响应按 JSON-RPC ID 匹配，取消后可立即重挂。
 
 **给你**：会话视图栏的「索引」标签页，只读观测 AI 的每次挂载、检索、读符号、查链路。数据从宿主会话事件流实时推送（SSE），插件重载后从会话日志回填旧记录。
 
@@ -80,9 +80,9 @@ https://github.com/QiNuoTu/dsh-codeidx
 
 | 平台 | 包名 |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.2.0-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.2.0-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.2.0-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.2.1-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.2.1-linux-x64.zip` |
+| macOS arm64 | `dsh-codeidx-0.2.1-darwin-arm64.zip` |
 
 每个 zip 旁边有同名 `.sha256`，`sha256sum -c` 可直接校验。Windows 解压后运行：
 
@@ -163,9 +163,9 @@ tokenizer_config.json
 | | |
 | --- | --- |
 | 上游仓库 | [Thatgfsj-little/codeidx](https://github.com/Thatgfsj-little/codeidx)（延续自 [Thatgfsj/codeidx](https://github.com/Thatgfsj/codeidx)） |
-| 当前基线 | v0.2.3（同步进行中） |
+| 当前基线 | v0.2.3 |
 | 许可证 | GPL-3.0-or-later，与上游一致 |
-| 本仓库的改动 | DSH 发行与宿主定制：ONNX Runtime 静态链接、嵌入模型缓存指向包内 `models/`、DSH 面板与 MCP/API 集成；引擎核心按 PR 分批同步上游 v0.2.3。 |
+| 本仓库的改动 | DSH 发行与宿主定制：ONNX Runtime 静态链接、嵌入模型缓存指向包内 `models/`、DSH 面板与 MCP/API 集成；引擎核心已同步上游 v0.2.3。 |
 | 问题该提到哪 | 索引、检索、LSP、性能等**引擎行为**的问题提到[上游](https://github.com/Thatgfsj-little/codeidx/issues)；安装、面板、MCP 注册等 **DSH 集成**的问题提到[本仓库](https://github.com/QiNuoTu/dsh-codeidx/issues)。 |
 
 引擎本身也以 npm 包形式单独分发（`@thatgfsj/codeidx`，主包 + 4 个平台子包），可脱离 DSH 使用。
@@ -173,7 +173,7 @@ tokenizer_config.json
 ## 已知约束
 
 - **平台**：Releases 按 `win32-x64` / `linux-x64` / `darwin-arm64` 三平台分发，包里的引擎都静态链接了 ONNX Runtime，自包含、不额外依赖系统库。Linux 包在 Ubuntu 24.04 上构建，需要 glibc ≥ 2.39（Ubuntu 24.04+ / Debian 13+ / Fedora 40+）；Intel Mac 不提供预编译包，需自己按 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 构建引擎替换 `bin/`。
-- **向量挂载耗时**：`enable_vector: true` 在挂载时嵌入整库，实测 120 文件/1705 符号约 118 s。这不再会撞上宿主的调用超时——0.2.2 的异步挂载会在 `wait_ms` 用尽时带着进度返回，后台把活干完，再调一次同一路径即接续。仍建议大仓库先不带向量挂载，需要语义检索时再开。
+- **向量挂载耗时**：`enable_vector: true` 在挂载时嵌入整库，实测 120 文件/1705 符号约 118 s。这不再会撞上宿主的调用超时——异步挂载会在 `wait_ms` 用尽时带着进度返回，同一连接仍可查询/取消，后台把活干完后可接续或立即重挂。仍建议大仓库先不带向量挂载，需要语义检索时再开。
 - **LSP**：定义/引用/hover 依赖本机语言服务器，按上游文档另行安装。
 
 ## 开发

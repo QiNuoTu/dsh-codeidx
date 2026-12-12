@@ -25,7 +25,7 @@ jobs:
       - name: 语法检查
         shell: bash
         run: |
-          for f in lib/*.js scripts/*.cjs scripts/*.mjs scripts/*.cjs; do
+          for f in lib/*.js scripts/*.cjs scripts/*.mjs engine/scripts/*.mjs; do
             [ -f "$f" ] || continue
             node --check "$f"
           done
@@ -63,3 +63,12 @@ jobs:
           cargo build --locked --no-default-features --bin codeidx-mcp
           node scripts/bb_sync_hash.mjs target/debug/codeidx-mcp
           node scripts/bb_mount_concurrency.mjs target/debug/codeidx-mcp
+      - name: Verify DSH plugin ledger with a matching engine
+        if: runner.os == 'Linux'
+        working-directory: .
+        shell: bash
+        run: |
+          cargo build --locked --no-default-features --bin codeidx-mcp --manifest-path engine/Cargo.toml
+          cp engine/target/debug/codeidx-mcp bin/codeidx-mcp
+          chmod +x bin/codeidx-mcp
+          node scripts/verify.mjs
