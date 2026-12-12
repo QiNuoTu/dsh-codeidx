@@ -27,7 +27,7 @@
 
 dsh-codeidx is **designed exclusively for DeepSeek Harness**: it is not a general-purpose codeidx distribution, but the layer that assembles codeidx into DSH — MCP registration, per-session ledger, and the visualization panel all depend on DSH's host capabilities and cannot run standalone outside DSH. To use codeidx on the command line or in another tool, take the [upstream](#engine-source) directly.
 
-The engine source is vendored under `engine/`, currently from upstream **v0.2.2**; this repo only handles what distribution needs — multi-platform builds, static ONNX Runtime linking, and a strict smoke gate. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads.
+The engine source is vendored under `engine/`, currently being synchronized to upstream **v0.2.3**; this repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads.
 
 **Runtime**: supports DeepSeek Harness `>=0.2.0 <0.3.0` (see `engines.dsh` in `package.json`, i.e. DSH 0.2.x) and Node.js `>=22`; engines are published per platform: Windows x64, Linux x64, macOS arm64 (Apple Silicon).
 
@@ -161,9 +161,9 @@ Colors come from DSH theme tokens, so dark and light themes both work. The panel
 | | |
 | --- | --- |
 | Upstream | [Thatgfsj-little/codeidx](https://github.com/Thatgfsj-little/codeidx) (continues [Thatgfsj/codeidx](https://github.com/Thatgfsj/codeidx)) |
-| Baseline | v0.2.2 |
+| Baseline | v0.2.3 (sync in progress) |
 | License | GPL-3.0-or-later, same as upstream |
-| Changes made here | Distribution only: ONNX Runtime is statically linked (fastembed features in `engine/Cargo.toml`) and the embedding-model cache points at the packaged `models/` directory (`engine/crates/codeidx-store/src/embedder.rs`). The rest of the engine tracks upstream. |
+| Changes made here | DSH distribution and host integration: static ONNX Runtime, packaged embedding-model cache, DSH panel and MCP/API integration; core engine changes are being synchronized to upstream v0.2.3 in separate PRs. |
 | Where to report | **Engine** behaviour — indexing, search, LSP, performance — goes [upstream](https://github.com/Thatgfsj-little/codeidx/issues). **DSH integration** — install, panel, MCP registration — goes [here](https://github.com/QiNuoTu/dsh-codeidx/issues). |
 
 The engine ships separately on npm as well (`@thatgfsj/codeidx`: launcher plus four platform packages) and runs without DSH.
