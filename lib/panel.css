@@ -487,6 +487,7 @@
 }
 .dci-chipx:hover { border-color: var(--dsw-alias-border-l4); color: var(--dsw-alias-label-primary); }
 .dci-chipx[data-delta="true"] { border-color: var(--dci-accent-delta); color: var(--dci-accent-delta); }
+.dci-chipx[data-failed="true"] { border-color: var(--dci-bad); color: var(--dci-bad); }
 
 .dci-donut-row {
   -webkit-appearance: none;

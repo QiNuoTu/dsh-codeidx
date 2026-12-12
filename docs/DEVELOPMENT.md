@@ -4,10 +4,14 @@
 
 ## 构建
 
-- 源码基线是上游 codeidx v0.2.1（向量层已做成 cargo feature）。
+- 引擎维护基线正从上游 codeidx v0.2.2 升级到 v0.2.3（拆分 PR 逐项同步）；发行构建继续保留本仓库 ONNX Runtime 静态链接和包内模型缓存定制。
 - 发行构建在 CI 的三平台 runner 上完成：`cargo build --release --bin codeidx-mcp`。`fastembed` 用 `ort-download-binaries-rustls-tls`，ORT 随构建下载并**静态链接**进产物，所以发行包自包含，不需要附带 ONNX Runtime 共享库。
 - 本机 VS 17.9 / MSVC 14.39 链接 pyke 预编译静态库会缺 `__std_max_*` 等符号，本机重建需升级到 VS 2022 工具链；否则直接用 Releases 里对应平台的引擎替换 `bin/`（先停掉正在运行的 MCP 子进程）。
 - 换模型：改 `scripts/fetch-model.cjs` 的 repo / 文件清单，把结果放进 `models/`。
+
+## 增量同步
+
+手动 `sync_project` 会读取并哈希所有索引范围内的源文件，仅解析新增或内容变化的文件。compact 回执中的 `files_read`、`files_hashed`、`files_parsed`、`files_written` 分别表示读取、哈希、解析和成功写入数量；读取或解析入库失败的路径出现在 `failed_files`，旧索引保留以供排查。面板将失败文件用红色 `!` 标识，与成功同步的橙色 `Δ` 区分。自动同步仍以文件系统事件和 mtime/size 为快筛，并对候选文件核对内容哈希。
 
 ## 自包含依赖
 

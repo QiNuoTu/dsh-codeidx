@@ -56,3 +56,9 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: engine
         run: cargo test --workspace --locked --no-default-features -- --skip rust_analyzer
+      - name: Content-first sync blackbox (Linux)
+        if: runner.os == 'Linux'
+        working-directory: engine
+        run: |
+          cargo build --locked --no-default-features --bin codeidx-mcp
+          node scripts/bb_sync_hash.mjs target/debug/codeidx-mcp

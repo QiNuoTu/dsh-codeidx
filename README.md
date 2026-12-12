@@ -27,7 +27,7 @@
 
 dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发行版，而是把 codeidx 装配进 DSH 的那一层——MCP 注册、会话台账、可视化面板都依赖 DSH 的宿主能力，脱离 DSH 无法单独运行。想在命令行或别的工具里用 codeidx，请直接取[上游](#引擎来源)。
 
-引擎源码 vendored 在 `engine/`，当前基线是上游 **v0.2.2**；本仓库只做发行侧的必要改动（多平台构建、ONNX Runtime 静态链接、冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载。
+引擎源码 vendored 在 `engine/`，当前基线正同步上游 **v0.2.3**；本仓库保留 DSH 发行定制（多平台构建、ONNX Runtime 静态链接、包内模型、面板和冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载。
 
 **运行环境**：支持 DeepSeek Harness `>=0.2.0 <0.3.0`（见 `package.json` 的 `engines.dsh`，即 DSH 0.2.x），Node.js `>=22`；引擎按平台分发：Windows x64、Linux x64、macOS arm64（Apple Silicon）。
 
@@ -163,9 +163,9 @@ tokenizer_config.json
 | | |
 | --- | --- |
 | 上游仓库 | [Thatgfsj-little/codeidx](https://github.com/Thatgfsj-little/codeidx)（延续自 [Thatgfsj/codeidx](https://github.com/Thatgfsj/codeidx)） |
-| 当前基线 | v0.2.2 |
+| 当前基线 | v0.2.3（同步进行中） |
 | 许可证 | GPL-3.0-or-later，与上游一致 |
-| 本仓库的改动 | 仅发行侧：ONNX Runtime 改为静态链接（见 `engine/Cargo.toml` 的 fastembed features）、嵌入模型缓存目录指向包内 `models/`（见 `engine/crates/codeidx-store/src/embedder.rs`）。引擎其余源码与上游同步。 |
+| 本仓库的改动 | DSH 发行与宿主定制：ONNX Runtime 静态链接、嵌入模型缓存指向包内 `models/`、DSH 面板与 MCP/API 集成；引擎核心按 PR 分批同步上游 v0.2.3。 |
 | 问题该提到哪 | 索引、检索、LSP、性能等**引擎行为**的问题提到[上游](https://github.com/Thatgfsj-little/codeidx/issues)；安装、面板、MCP 注册等 **DSH 集成**的问题提到[本仓库](https://github.com/QiNuoTu/dsh-codeidx/issues)。 |
 
 引擎本身也以 npm 包形式单独分发（`@thatgfsj/codeidx`，主包 + 4 个平台子包），可脱离 DSH 使用。

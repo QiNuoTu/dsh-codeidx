@@ -112,13 +112,40 @@ assert.equal(isDeltaTool("sync_project"), true);
 assert.equal(isDeltaTool("mount_project"), false);
 assert.deepEqual(entitiesOf(deltaOp).changed, ["src/lib.rs", "src/new.ts", "old/gone.py"]);
 const gdDelta = { ...deltaOp, text: "# sync_project files_read=1 files_hashed=0 files_parsed=0 files_written=0 failed=1 failed_files=1 failed_files_truncated=0\nscene/player.gd" };
-assert.deepEqual(entitiesOf(gdDelta).changed, ["scene/player.gd"], "GDScript sync failures remain visible to the engine graph");
+assert.deepEqual(entitiesOf(gdDelta).changed, [], "failed syncs are not successful changes");
+assert.deepEqual(entitiesOf(gdDelta).failed, ["scene/player.gd"], "GDScript failure paths remain visible for diagnosis");
+assert.equal(entitiesOf(gdDelta).syncStats.files_parsed, 0);
+const compactFailures = {
+  ...gdDelta,
+  text: ["# sync_project files_read=2 files_hashed=1 files_parsed=1 files_written=0 failed=2 failed_files=2 failed_files_truncated=0", "scene/player.gd", String.raw`src/special\tfile.rs`].join("\n"),
+};
+assert.deepEqual(entitiesOf(compactFailures).failed, ["scene/player.gd", "src/special\tfile.rs"], "compact output decodes escaped failed paths without confusing them for changes");
+assert.equal(entitiesOf(compactFailures).syncStats.files_read, 2);
+const jsonFailures = { ...compactFailures, text: JSON.stringify({ files_read: 2, files_hashed: 1, files_parsed: 0, files_written: 0, failed: 1, failed_files: ["scene/player.gd"], failed_files_truncated: false }) };
+assert.deepEqual(entitiesOf(jsonFailures).failed, ["scene/player.gd"], "JSON sync reports preserve failed-file diagnostics");
+assert.equal(entitiesOf(jsonFailures).syncStats.files_written, 0);
 const withDelta = buildGraph(ops.concat([deltaOp]));
 const changedNode = withDelta.nodes.filter((node) => node.kind === "file" && node.path === "src/lib.rs")[0];
 assert.ok(changedNode && changedNode.changed === true, "sync-touched file carries the change mark");
 assert.ok(withDelta.edges.some((edge) => edge.kind === "change"), "change edges are drawn");
 assert.ok(withDelta.changed.includes("src/new.ts"));
-assert.ok(buildGraph(ops.concat([gdDelta])).nodes.some((node) => node.kind === "file" && node.path === "scene/player.gd" && node.changed), "GDScript failed paths remain visible without claiming an index write");
+const withFailure = buildGraph(ops.concat([gdDelta]));
+const failedNode = withFailure.nodes.find((node) => node.kind === "file" && node.path === "scene/player.gd");
+assert.ok(failedNode && failedNode.failed && !failedNode.changed, "failed paths are not presented as successful changes");
+assert.ok(withFailure.edges.some((edge) => edge.kind === "failed"), "failure edges are distinct from successful change edges");
+const recovered = buildGraph(ops.concat([gdDelta, { ...deltaOp, text: "modified scene/player.gd" }]));
+const recoveredNode = recovered.nodes.find((node) => node.kind === "file" && node.path === "scene/player.gd");
+assert.ok(recoveredNode && recoveredNode.changed && !recoveredNode.failed, "a later successful sync supersedes an earlier failed status");
+const failureModel = X.buildModel([compactFailures]);
+const failureOpInspector = JSON.stringify(X.Inspector({
+  model: failureModel, focus: { type: "op", id: "c5" }, hover: null, onPick() {}, onHover() {},
+}));
+const failedFileInspector = JSON.stringify(X.Inspector({
+  model: failureModel, focus: { type: "ent", id: "file:scene/player.gd" }, hover: null, onPick() {}, onHover() {},
+}));
+assert.ok(failureOpInspector.includes("同步失败") && failureOpInspector.includes("files_read"),
+  "sync work counters and failure paths are visible in the DSH inspector");
+assert.ok(failedFileInspector.includes("保留旧索引"), "failed-file detail explains that the previous index is retained");
 
 // --- 项目归属：相对路径的检索/读符号也要算进「当时挂载的项目」 -------------
 // 否则一选项目，星图只剩一个核心点：search_code 返回的是 crates/x/y.rs 这种相对路径，
