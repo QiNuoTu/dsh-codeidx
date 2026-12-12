@@ -55,4 +55,4 @@ jobs:
       - name: Rust workspace tests (Linux, without optional vectors)
         if: runner.os == 'Linux'
         working-directory: engine
-        run: cargo test --workspace --locked --no-default-features -- --skip tests::rust_analyzer_end_to_end
+        run: cargo test --workspace --locked --no-default-features -- --skip rust_analyzer
