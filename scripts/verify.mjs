@@ -101,18 +101,29 @@ emit({ seq: 4, time: 2080, type: "tool/ptc-dispatch", data: { rootCallId: "r1", 
 emit({ seq: 5, time: 2100, type: "tool/ptc-dispatch", data: { subCallId: "s2", name: "ops_bash", arguments: {}, isError: false, content: [] } });
 // an unfinished call stays visible
 emit({ seq: 6, time: 3000, type: "tool/ptc-dispatch-start", data: { subCallId: "s3", name: "mcp__codeidx__trace_calls", arguments: { symbol: "dispatch" } } });
+// Two concurrent direct calls settle out of order; matching remains keyed by each call ID.
+emit({ seq: 7, time: 4000, type: "tool/call", data: { turn: 2, step: 1, callId: "c4", name: "mcp__dsh-codeidx__mount_project", arguments: JSON.stringify({ path: "E:/slow" }) } });
+emit({ seq: 8, time: 4001, type: "tool/call", data: { turn: 2, step: 2, callId: "c5", name: "mcp__dsh-codeidx__list_mounted_projects", arguments: "{}" } });
+emit({ seq: 9, time: 4010, type: "tool/result", data: { message: { toolCallId: "c5", content: [{ type: "text", text: "list finished first" }], isError: false } } });
+emit({ seq: 10, time: 4020, type: "tool/result", data: { message: { toolCallId: "c4", content: [{ type: "text", text: "mount finished second" }], isError: false } } });
 
 const body = await (await route.resource(new Request("http://local/dsh-codeidx/api/activity?session=session-verify"))).json();
-assert.equal(body.count, 3, "two settled codeidx calls + one running");
-assert.deepEqual(body.ops.map((op) => op.tool), ["mount_project", "search_code", "trace_calls"]);
+assert.equal(body.count, 5, "four settled codeidx calls + one running");
+assert.deepEqual(body.ops.map((op) => op.tool), ["mount_project", "search_code", "trace_calls", "mount_project", "list_mounted_projects"]);
+// Concurrent direct calls settle out of order; each result must update its own ledger call ID.
+const interleaved = new Map(body.ops.map((op) => [op.callId, op]));
+assert.equal(interleaved.get("c1").ok, true, "mount response is matched to its request ID");
+assert.equal(interleaved.get("s1").text, "# search hits=2", "nested search result is matched to its call ID");
+assert.equal(interleaved.get("c4").text, "mount finished second");
+assert.equal(interleaved.get("c5").text, "list finished first");
 assert.equal(body.ops[0].ok, true);
 assert.equal(body.ops[0].ms, 812);
 assert.equal(body.ops[1].ok, true);
 assert.equal(body.ops[1].ms, 80);
 assert.equal(body.ops[1].text, "# search hits=2");
 assert.equal(body.ops[2].ok, null, "running call reports a null outcome");
-assert.ok(body.ledger.events >= 6);
-assert.ok(body.ledger.codeidxCalls >= 3);
+assert.ok(body.ledger.events >= 10);
+assert.ok(body.ledger.codeidxCalls >= 5);
 
 // isolation
 const other = await (await route.resource(new Request("http://local/dsh-codeidx/api/activity?session=session-nope"))).json();
