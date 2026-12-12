@@ -111,11 +111,14 @@ assert.equal(toolCategory("sync_project"), "delta");
 assert.equal(isDeltaTool("sync_project"), true);
 assert.equal(isDeltaTool("mount_project"), false);
 assert.deepEqual(entitiesOf(deltaOp).changed, ["src/lib.rs", "src/new.ts", "old/gone.py"]);
+const gdDelta = { ...deltaOp, text: "# sync_project files_read=1 files_hashed=0 files_parsed=0 files_written=0 failed=1 failed_files=1 failed_files_truncated=0\nscene/player.gd" };
+assert.deepEqual(entitiesOf(gdDelta).changed, ["scene/player.gd"], "GDScript sync failures remain visible to the engine graph");
 const withDelta = buildGraph(ops.concat([deltaOp]));
 const changedNode = withDelta.nodes.filter((node) => node.kind === "file" && node.path === "src/lib.rs")[0];
 assert.ok(changedNode && changedNode.changed === true, "sync-touched file carries the change mark");
 assert.ok(withDelta.edges.some((edge) => edge.kind === "change"), "change edges are drawn");
 assert.ok(withDelta.changed.includes("src/new.ts"));
+assert.ok(buildGraph(ops.concat([gdDelta])).nodes.some((node) => node.kind === "file" && node.path === "scene/player.gd" && node.changed), "GDScript failed paths remain visible without claiming an index write");
 
 // --- 项目归属：相对路径的检索/读符号也要算进「当时挂载的项目」 -------------
 // 否则一选项目，星图只剩一个核心点：search_code 返回的是 crates/x/y.rs 这种相对路径，
