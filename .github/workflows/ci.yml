@@ -52,3 +52,7 @@ jobs:
         run: |
           cargo fmt --check
           cargo check --bin codeidx-mcp
+      - name: Rust workspace tests (Linux, without optional vectors)
+        if: runner.os == 'Linux'
+        working-directory: engine
+        run: cargo test --workspace --locked --no-default-features -- --skip rust_analyzer
