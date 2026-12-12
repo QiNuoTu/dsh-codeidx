@@ -79,6 +79,10 @@ jobs:
             exit 1
           fi
       - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        if: matrix.platform != 'win32-x64'
+        with:
+          python-version: '3.x'
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: engine

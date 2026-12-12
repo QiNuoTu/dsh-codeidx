@@ -78,7 +78,36 @@ if (process.platform === "win32") {
   execFileSync("pwsh", ["-NoProfile", "-Command",
     "Compress-Archive -Path '" + STAGE.replace(/'/g, "''") + "' -DestinationPath '" + zip.replace(/'/g, "''") + "' -CompressionLevel Optimal"], { stdio: "inherit" });
 } else {
-  execFileSync("tar", ["-a", "-c", "-f", zip, "-C", DIST, "dsh-codeidx"], { stdio: "inherit" });
+  // GNU tar's -a only selects a compressor; it does not create ZIP archives.
+  // Use Python's stdlib zipfile so Unix runners produce a real .zip and retain
+  // executable mode on the bundled MCP binary.
+  const python = String.raw`
+import os, stat, sys, zipfile
+stage, output = sys.argv[1:]
+root = os.path.dirname(stage)
+with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+    for current, dirs, files in os.walk(stage):
+        dirs.sort()
+        files.sort()
+        rel_dir = os.path.relpath(current, root).replace(os.sep, "/")
+        if rel_dir != ".":
+            info = zipfile.ZipInfo(rel_dir.rstrip("/") + "/")
+            info.external_attr = (stat.S_IFDIR | 0o755) << 16
+            archive.writestr(info, b"")
+        for name in files:
+            path = os.path.join(current, name)
+            arcname = os.path.relpath(path, root).replace(os.sep, "/")
+            archive.write(path, arcname, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+with zipfile.ZipFile(output) as archive:
+    bad = archive.testzip()
+    if bad:
+        raise SystemExit("invalid ZIP member: " + bad)
+    binary = "dsh-codeidx/bin/codeidx-mcp"
+    info = archive.getinfo(binary)
+    if not (info.external_attr >> 16) & 0o111:
+        raise SystemExit("ZIP lost executable mode: " + binary)
+`;
+  execFileSync("python3", ["-c", python, STAGE, zip], { stdio: "inherit" });
 }
 const { createHash } = require("crypto");
 const hash = createHash("sha256").update(fs.readFileSync(zip)).digest("hex");
