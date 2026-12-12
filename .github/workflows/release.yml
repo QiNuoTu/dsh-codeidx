@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号（不含 v），例如 0.1.0'
+        description: '版本号（不含 v），例如 0.2.1'
         required: true
         type: string
 
@@ -34,7 +34,7 @@ jobs:
       - name: 语法检查
         shell: bash
         run: |
-          for f in lib/*.js scripts/*.cjs scripts/*.mjs; do
+          for f in lib/*.js scripts/*.cjs scripts/*.mjs engine/scripts/*.mjs; do
             [ -f "$f" ] || continue
             node --check "$f"
           done
@@ -42,6 +42,7 @@ jobs:
       - run: node scripts/check-graph.cjs
       - run: node scripts/check-render.cjs
       - run: node scripts/check-model.cjs
+      - run: node scripts/check-manifest.cjs
 
   build:
     needs: check
@@ -94,6 +95,14 @@ jobs:
         if: matrix.platform == 'win32-x64'
         shell: bash
         run: cp engine/target/release/codeidx-mcp.exe bin/codeidx-mcp.exe
+      - name: DSH 插件运行时自检
+        run: node scripts/verify.mjs
+      - name: GDScript 无向量 MCP 冒烟
+        shell: bash
+        run: |
+          BIN=bin/codeidx-mcp
+          if [ "${{ matrix.platform }}" = "win32-x64" ]; then BIN=bin/codeidx-mcp.exe; fi
+          node engine/scripts/bb_gdscript.mjs "$BIN"
       - name: Linux glibc 基线检查
         if: matrix.platform == 'linux-x64'
         shell: bash

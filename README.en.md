@@ -5,7 +5,7 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.2.0-blue" alt="version 0.2.0"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.2.1-blue" alt="version 0.2.1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/DSH-%3E%3D0.2.0%20%3C0.3.0-6e40c9" alt="DSH &gt;=0.2.0 &lt;0.3.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#overview"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
@@ -19,7 +19,7 @@
 
 <p align="center"><b>What it does for the AI</b>: it swaps "read the whole repo" for "pull exactly what is needed" — the model uses the repo map to locate files, symbol search to land straight on definitions and implementations, and call chains to see what calls what, then pulls only the matched symbol bodies into context. On a large repository that means fewer file sweeps, fewer guessed paths, fewer hallucinations, and tokens spent on real code.</p>
 
-<p align="center"><a href="README.md">中文</a> · <a href="#install">Install</a> · <a href="#panel">Panel</a> · <a href="#known-limits">Known limits</a></p>
+<p align="center"><a href="README.md">中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="#install">Install</a> · <a href="#panel">Panel</a> · <a href="#known-limits">Known limits</a></p>
 
 ![Index panel: star map view](docs/images/panel-star-map.png)
 
@@ -27,7 +27,7 @@
 
 dsh-codeidx is **designed exclusively for DeepSeek Harness**: it is not a general-purpose codeidx distribution, but the layer that assembles codeidx into DSH — MCP registration, per-session ledger, and the visualization panel all depend on DSH's host capabilities and cannot run standalone outside DSH. To use codeidx on the command line or in another tool, take the [upstream](#engine-source) directly.
 
-The engine source is vendored under `engine/`, currently being synchronized to upstream **v0.2.3**; this repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads.
+Plugin version **0.2.1** includes the upstream codeidx engine **v0.2.3**, vendored under `engine/`. This repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads.
 
 **Runtime**: supports DeepSeek Harness `>=0.2.0 <0.3.0` (see `engines.dsh` in `package.json`, i.e. DSH 0.2.x) and Node.js `>=22`; engines are published per platform: Windows x64, Linux x64, macOS arm64 (Apple Silicon).
 
@@ -44,7 +44,7 @@ The engine source is vendored under `engine/`, currently being synchronized to u
 
 All indexes live in SQLite `:memory:`; nothing is written into project directories. Disabling the plugin withdraws the tools. Arguments and output formats: `engine/README.md` (the upstream docs are vendored with the source).
 
-Since 0.2.2 `mount_project` is **asynchronous**: a call waits at most `wait_ms` (30 s by default), and if the index is not ready it returns `status=mounting` plus progress while the build continues in the background. Calling again with the same path joins the same job instead of rebuilding.
+Since 0.2.2 `mount_project` is **asynchronous**: a call waits at most `wait_ms` (30 s by default), and if the index is not ready it returns `status=mounting` plus progress while the build continues in the background. Calling again with the same path joins the same job instead of rebuilding. In v0.2.3 the same MCP connection can still query `list_mounted_projects` or cancel with `unmount_project` during a wait; responses match JSON-RPC IDs, and cancellation allows an immediate remount.
 
 **For you**: the "Index" tab in the session view bar — read-only observation of every mount, search, symbol read, and call-chain query. Data is pushed live from the host's session event feed (SSE); after a plugin reload the ledger backfills from the persisted session log.
 
@@ -80,9 +80,9 @@ Alternatively, download the package for your platform from [Releases](https://gi
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.2.0-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.2.0-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.2.0-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.2.1-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.2.1-linux-x64.zip` |
+| macOS arm64 | `dsh-codeidx-0.2.1-darwin-arm64.zip` |
 
 Every zip has a matching `.sha256` file; `sha256sum -c` verifies it directly. On Windows, run:
 
@@ -161,9 +161,9 @@ Colors come from DSH theme tokens, so dark and light themes both work. The panel
 | | |
 | --- | --- |
 | Upstream | [Thatgfsj-little/codeidx](https://github.com/Thatgfsj-little/codeidx) (continues [Thatgfsj/codeidx](https://github.com/Thatgfsj/codeidx)) |
-| Baseline | v0.2.3 (sync in progress) |
+| Baseline | v0.2.3 |
 | License | GPL-3.0-or-later, same as upstream |
-| Changes made here | DSH distribution and host integration: static ONNX Runtime, packaged embedding-model cache, DSH panel and MCP/API integration; core engine changes are being synchronized to upstream v0.2.3 in separate PRs. |
+| Changes made here | DSH distribution and host integration: static ONNX Runtime, packaged embedding-model cache, DSH panel and MCP/API integration; the core engine is synchronized to upstream v0.2.3. |
 | Where to report | **Engine** behaviour — indexing, search, LSP, performance — goes [upstream](https://github.com/Thatgfsj-little/codeidx/issues). **DSH integration** — install, panel, MCP registration — goes [here](https://github.com/QiNuoTu/dsh-codeidx/issues). |
 
 The engine ships separately on npm as well (`@thatgfsj/codeidx`: launcher plus four platform packages) and runs without DSH.
@@ -171,7 +171,7 @@ The engine ships separately on npm as well (`@thatgfsj/codeidx`: launcher plus f
 ## Known limits
 
 - **Platform**: Releases cover `win32-x64` / `linux-x64` / `darwin-arm64`; every bundled engine statically links ONNX Runtime, so the packages are self-contained with no extra system dependency. The Linux package is built on Ubuntu 24.04 and needs glibc >= 2.39 (Ubuntu 24.04+, Debian 13+, Fedora 40+). There is no Intel Mac build — build the engine yourself per [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and drop it into `bin/`.
-- **Vector mount latency**: `enable_vector: true` embeds the whole repo at mount time; measured ~118 s for 120 files / 1,705 symbols. This no longer collides with the host's call timeout — the 0.2.2 async mount returns with progress once `wait_ms` runs out, finishes the work in the background, and the next call on the same path joins that job. Mounting large repos without vectors first is still the safer default.
+- **Vector mount latency**: `enable_vector: true` embeds the whole repo at mount time; measured ~118 s for 120 files / 1,705 symbols. Async mount returns progress after `wait_ms`, and the same connection can still query or cancel; a later call can join or immediately remount after cancellation. Mounting large repos without vectors first is still the safer default.
 - **LSP**: definition/references/hover need local language servers, installed separately per upstream docs.
 
 ## Development
