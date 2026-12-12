@@ -16,7 +16,7 @@ if (exists("engine/Cargo.toml")) {
   assert.match(engineManifest, /version\s*=\s*"0\.2\.3"/, "vendored engine workspace version");
   const lock = read("engine/Cargo.lock");
   for (const crate of ["codeidx-ast", "codeidx-lsp", "codeidx-mcp", "codeidx-project", "codeidx-protocol", "codeidx-store", "codeidx-tui"]) {
-    assert.match(lock, new RegExp(`name = "${crate}"\\nversion = "0\\.2\\.3"`), crate + " lock version mismatch");
+    assert.match(lock, new RegExp(`name = "${crate}"\\r?\\nversion = "0\\.2\\.3"`), crate + " lock version mismatch");
   }
 }
 for (const [name, version] of Object.entries(pkg.optionalDependencies)) assert.equal(version, pkg.version, name + " version mismatch");
