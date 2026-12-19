@@ -422,7 +422,7 @@
 }
 .dci-map-stats b { font-weight: 600; color: var(--dsw-alias-label-secondary); margin-right: 3px; }
 
-.dci-hint { position: absolute; left: 12px; bottom: 9px; color: var(--dsw-alias-label-quaternary); font-size: 10.5px; pointer-events: none; }
+.dci-hint { position: absolute; left: 12px; bottom: 9px; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-quaternary); font-size: 10.5px; pointer-events: none; }
 /* 提示行本身不吃事件，但「居中」是个真按钮 */
 .dci-hint .dci-recenter {
   pointer-events: auto;
@@ -439,6 +439,34 @@
 .dci-hint .dci-recenter:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l4); }
 .dci-legend { position: absolute; left: 12px; top: 10px; display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--dsw-alias-label-tertiary); pointer-events: none; }
 .dci-legend i { display: inline-block; width: 14px; margin-right: 6px; vertical-align: middle; }
+
+/* 星图左上角：目录占比统计图例 */
+.dci-star-legend {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 210px;
+  max-height: 150px;
+  overflow: hidden;
+  padding: 7px 9px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 72%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 10.5px;
+  color: var(--dsw-alias-label-secondary);
+  pointer-events: none;
+}
+.dci-star-legend .t { color: var(--dsw-alias-label-tertiary); letter-spacing: .4px; margin-bottom: 1px; white-space: nowrap; }
+.dci-star-legend .dci-star-legend-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dci-star-legend .sw { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.dci-star-legend .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ds-font-family-code, ui-monospace, monospace); }
+.dci-star-legend .v { margin-left: auto; padding-left: 8px; color: var(--dsw-alias-label-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dci-star-legend .more { color: var(--dsw-alias-label-quaternary); }
 
 /* 右：检查器 */
 /* 右栏：会话概览，同样是独立滚动容器 */
@@ -596,3 +624,35 @@
 .dci-set-reset { border: none; background: none; padding: 0; font: inherit; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-secondary); cursor: pointer; }
 .dci-set-reset:disabled { opacity: .4; cursor: default; }
 .dci-set-status { font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }
+.dci-set-model-card { flex-wrap: wrap; }
+.dci-set-model-actions { flex: none; display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 190px; }
+.dci-set-field { display: flex; flex-direction: column; gap: 4px; }
+.dci-set-label { font-size: 11px; line-height: 1.4; color: var(--dsw-alias-label-tertiary); }
+.dci-set-select {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 5px 8px;
+  border-radius: var(--dsw-radius-md);
+  border: .5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+}
+.dci-set-select:disabled { opacity: .5; }
+.dci-set-model-links { word-break: break-word; }
+.dci-set-model-links a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.dci-set-progress { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.dci-set-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent);
+}
+.dci-set-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dsw-alias-button-primary-fill);
+  transition: width .2s ease;
+}
+.dci-set-error { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }

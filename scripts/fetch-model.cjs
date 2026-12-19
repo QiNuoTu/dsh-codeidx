@@ -3,47 +3,30 @@
 // + snapshots/<rev>/<file>. Nothing else is written.
 //
 // Usage:
-//   node scripts/fetch-model.cjs                      # ModelScope -> ~/.cache/codeidx-mcp
-//   node scripts/fetch-model.cjs --source huggingface  # HuggingFace mirror of the same model
+//   node scripts/fetch-model.cjs                       # auto: ModelScope -> HuggingFace
+//   node scripts/fetch-model.cjs --source modelscope   # prefer ModelScope, fall back to HuggingFace
+//   node scripts/fetch-model.cjs --source huggingface  # prefer HuggingFace, fall back to ModelScope
 //   node scripts/fetch-model.cjs --dir D:/models       # custom cache root
 //
 // The model is NOT shipped in the npm package: without it the plugin still runs,
 // it just has no vector search. Re-running this script is safe (it skips files
-// that already downloaded).
+// that already downloaded). Each source failure automatically falls back to the
+// next mirror; refs/main is only updated after all five files are complete.
 "use strict";
-const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { pathToFileURL } = require("url");
 
-const REPO = "models--Xenova--bge-small-zh-v1.5";
-const FILES = [
-  "onnx/model.onnx",
-  "tokenizer.json",
-  "config.json",
-  "special_tokens_map.json",
-  "tokenizer_config.json",
-];
-
-/** 两个来源提供同一模型。`rev` 是写进 refs/main 的快照目录名。 */
-const SOURCES = {
-  modelscope: {
-    rev: "modelscope-master",
-    base: "https://modelscope.cn/models/Xenova/bge-small-zh-v1.5/resolve/master/",
-  },
-  huggingface: {
-    rev: "main",
-    base: "https://huggingface.co/Xenova/bge-small-zh-v1.5/resolve/main/",
-  },
-};
+const SOURCE_CHOICES = ["auto", "modelscope", "huggingface"];
 
 function parseArgs(argv) {
-  const options = { source: "modelscope", dir: path.join(os.homedir(), ".cache", "codeidx-mcp") };
+  const options = { source: "auto", dir: path.join(os.homedir(), ".cache", "codeidx-mcp") };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
     const value = argv[i + 1];
     if (flag === "--source") {
-      if (!value || !SOURCES[value]) {
-        throw Error("--source must be one of: " + Object.keys(SOURCES).join(", "));
+      if (!value || !SOURCE_CHOICES.includes(value)) {
+        throw Error("--source must be one of: " + SOURCE_CHOICES.join(", "));
       }
       options.source = value;
       i += 1;
@@ -52,7 +35,7 @@ function parseArgs(argv) {
       options.dir = path.resolve(value);
       i += 1;
     } else if (flag === "--help" || flag === "-h") {
-      console.log("usage: node scripts/fetch-model.cjs [--source modelscope|huggingface] [--dir <cache root>]");
+      console.log("usage: node scripts/fetch-model.cjs [--source auto|modelscope|huggingface] [--dir <cache root>]");
       process.exit(0);
     } else {
       throw Error("unknown argument: " + flag);
@@ -63,49 +46,39 @@ function parseArgs(argv) {
 
 (async () => {
   const options = parseArgs(process.argv.slice(2));
-  const source = SOURCES[options.source];
-  const cache = options.dir;
-  const snapshot = path.join(cache, REPO, "snapshots", source.rev);
-  fs.mkdirSync(path.join(cache, REPO, "refs"), { recursive: true });
-  fs.mkdirSync(snapshot, { recursive: true });
-  fs.writeFileSync(path.join(cache, REPO, "refs", "main"), source.rev);
+  const { downloadModel } = await import(pathToFileURL(path.join(__dirname, "..", "lib", "model.js")).href);
   console.log("source: " + options.source);
-  console.log("cache root: " + cache);
-
-  for (const file of FILES) {
-    const dest = path.join(snapshot, file);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    if (fs.existsSync(dest) && fs.statSync(dest).size > 0) {
-      console.log("skip " + file + " (" + fs.statSync(dest).size + " bytes)");
-      continue;
-    }
-    const url = source.base + file.split("/").map(encodeURIComponent).join("/");
-    const t0 = Date.now();
-    const res = await fetch(url, { signal: AbortSignal.timeout(1800000) });
-    if (!res.ok) throw new Error("HTTP " + res.status + " for " + file + " (" + url + ")");
-    const total = Number(res.headers.get("content-length") || 0);
-    const handle = fs.openSync(dest + ".part", "w");
-    const reader = res.body.getReader();
-    let written = 0;
-    let mark = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      fs.writeSync(handle, Buffer.from(value));
-      written += value.length;
-      if (written - mark > 10 * 1024 * 1024) {
-        mark = written;
-        console.log(file + " " + (written / 1048576).toFixed(1) + "MB / " + (total / 1048576).toFixed(1) + "MB");
+  console.log("cache root: " + options.dir);
+  let highWater = 0;
+  let loggedFile = "";
+  const result = await downloadModel({
+    cacheDir: options.dir,
+    prefer: options.source,
+    onProgress(event) {
+      if (event.phase === "source") {
+        highWater = 0;
+        loggedFile = "";
+        console.log("try source: " + event.source);
+      } else if (event.phase === "file-skip") {
+        console.log("skip " + event.file + " (already present)");
+      } else if (event.phase === "file-start") {
+        highWater = 0;
+        loggedFile = event.file;
+        console.log("download " + event.file + (event.fileIndex ? " (" + event.fileIndex + "/" + event.fileCount + ")" : ""));
+      } else if (event.phase === "file-progress") {
+        if (event.file === loggedFile && event.fileBytes - highWater > 10 * 1024 * 1024) {
+          highWater = event.fileBytes;
+          const total = event.fileTotal ? " / " + (event.fileTotal / 1048576).toFixed(1) + "MB" : "";
+          console.log(event.file + " " + (event.fileBytes / 1048576).toFixed(1) + "MB" + total);
+        }
+      } else if (event.phase === "file-done") {
+        console.log("ok " + event.file + " " + event.fileBytes + " bytes");
+      } else if (event.phase === "source-failed") {
+        console.error("source " + event.source + " failed: " + event.error + " - trying next source");
       }
-    }
-    fs.closeSync(handle);
-    if (written === 0) {
-      fs.rmSync(dest + ".part", { force: true });
-      throw new Error("downloaded 0 bytes for " + file);
-    }
-    fs.renameSync(dest + ".part", dest);
-    console.log("ok " + file + " " + written + " bytes in " + Math.round((Date.now() - t0) / 1000) + "s");
-  }
+    },
+  });
+  console.log("source used: " + result.source);
   console.log("模型已就位。下次挂载项目时即启用向量检索，不需要重装插件。");
 })().catch((error) => {
   console.error("FAILED: " + error.message);

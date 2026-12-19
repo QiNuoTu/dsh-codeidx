@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.0 — 2026-12-19
+
+- 插件版本升至 **0.4.0**；`engines.dsh` 保持 `^0.3.0-rc.4`，**不再支持 DSH 0.2.0 基线**（请使用 DSH 0.3.0 系列）。
+- 插件设置页新增嵌入模型一键下载：显示模型是否就位、当前来源与缓存目录；支持自动 / 魔搭 / HuggingFace 下载源。
+- 默认按魔搭 ModelScope → HuggingFace 顺序尝试，任一来源失败自动换源；手动选择的来源优先，失败仍回退另一个镜像。
+- 下载过程显示当前来源、文件与字节进度；所有文件完成后才写 `refs/main`，半截下载不会误判为已安装；模型状态检查要求非空文件。
+- 新增共享模块 `lib/model.js`，Host API 与 `scripts/fetch-model.cjs` 共用下载/检测逻辑；命令行新增 `--source auto` 默认自动换源。
+- Host API 新增 `GET /dsh-codeidx/api/model/download?source=auto|modelscope|huggingface[&force=1]`，`/api/status` 返回 `download` 进度；路由继续使用宿主 `auth: "required"` 鉴权。
+- 扩充 `scripts/check-model.cjs` 回归：自动换源、手动源优先、全源失败与非法源；同步更新 `scripts/verify.mjs`、`scripts/check-render.cjs` 与插件设置页样式。
+- 本版一并包含 0.3.0 的 DSH 0.3 系列适配、宿主统一鉴权与星图重构；引擎仍为上游 codeidx v0.2.3，本次无引擎二进制行为变更。
+- 文档同步：README / README.en、`docs/DEVELOPMENT.md`、`RELEASE.md` 以及 `docs/RELEASE-0.4.0.md` / `.en.md`。
+
+## 0.3.0 — 2026-12-19
+
+- 插件版本升至 **0.3.0**，声明对齐 DSH 0.3.0 系列：`engines.dsh` 改为 `^0.3.0-rc.4`。
+- 移除已废弃的 `connection.requestRejection` 手写鉴权；所有 HTTP 路由显式声明 `auth: "required"`，交由 DSH 0.3 WebServer 统一校验；`webserver/index-inject` 监听改为 global。
+- 浏览器端 `apply(ctx, config)` 读取 Host 同步的 volatile 配置（同步配置不可用时回退注入值）。
+- 索引面板星图重构为极坐标统计图：目录占比圆环、百分比刻度、同心网格与径向刻度；左上角新增目录占比图例并扩展目录色板。
+- 文件与符号按数量分配多条同心轨道，沿整圈均匀等分并按轨道错开相位，行星不再挤在一条环上；标签按边界夹紧截断，悬停仅标注当前实体。
+- 修复平移后松开鼠标误触选中/清空焦点、小尺寸面板图例与提示重叠、高密度场景命中区相交等问题。
+- 新增 `docs/RELEASE-0.3.0.md` 与 `docs/RELEASE-0.3.0.en.md` 发布说明；Release 工作流优先读取中文版 `docs/RELEASE-<版本>.md` 作为 GitHub Release 正文。
+- 引擎仍为上游 codeidx v0.2.3，本次无引擎二进制行为变更。
+
 ## 0.2.1 — 2026-12-13
 
 - 同步上游 codeidx engine v0.2.3，保留 DSH 的静态 ONNX Runtime 链接、包内 `HF_HOME` 模型、插件 API 和三平台发行定制。

@@ -27,6 +27,7 @@ walk(R.createElement(X.CodeidxChip,{}));
 walk(R.createElement(X.SettingsRow,{view:"summary"}));
 walk(R.createElement(X.SettingsRow,{view:"page"}));
 walk(R.createElement(X.SettingsRow,{view:"page",form:{state:{status:"loading"}}}));
+walk(R.createElement(X.SettingsRow,{view:"page",form:{state:{status:"ready",writable:true,value:{panel:true},revision:1},mutate:async()=>true}}));
 // --- 项目归属：两个项目不能被算成同一个 ---
 const roots=[X.normalizePath("E:/proj-a"),X.normalizePath("E:/proj-b")].sort((a,b)=>b.length-a.length);
 if(X.projectOfRow({ent:{project:"E:/proj-b",files:[],changed:[]}},roots)!=="e:/proj-b")throw new Error("mount 自带 path 归属错");
@@ -105,6 +106,7 @@ function renderText(node){if(node==null||node===true||node===false)return "";if(
 const mapTree=renderText(R.createElement(X.StarMap,{model:multi,focus:null,hover:null,onPick(){},onHover(){},size:{w:900,h:420}}));
 if(!mapTree.includes("dci-map-stats"))throw new Error("规模统计应作为面板右上角覆盖层");
 if(mapTree.includes("core-sub"))throw new Error("环下方不该再有统计文字");
+if(!mapTree.includes("dci-star-legend"))throw new Error("星图应显示目录占比图例");
 if(!/dci-map-stats[\s\S]{0,400}文件/.test(mapTree))throw new Error("统计应包含文件数");
 // 星图里所有实体（文件/符号/核心点）都必须收进同一个组做命中判定
 {

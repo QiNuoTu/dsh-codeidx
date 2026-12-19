@@ -11,6 +11,7 @@ const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
 
 const pkg = JSON.parse(read("package.json"));
 assert.equal(pkg.name, "dsh-codeidx");
+assert.equal(pkg.engines.dsh, "^0.3.0-rc.4", "DSH 0.3.0 series baseline");
 assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml");
 assert.equal(pkg.dsh.client.platform, "web");
 assert.equal(pkg.exports["./client"], "./lib/client.js");
@@ -42,6 +43,10 @@ assert.match(client, /dci-stage/);
 assert.match(client, /buildGraph/);
 assert.match(client, /CATEGORIES/);
 assert.match(client, /activity/);
+assert.match(client, /dci-star-legend/, "star ring carries the directory chart legend");
+assert.match(client, /function allocateBand/, "planets spread across orbits");
+assert.match(client, /function placeOnOrbits/, "each orbit distributes planets around the full circle");
+assert.match(client, /exports\.apply = function apply\(ctx, config\)/, "browser plugin accepts synced configuration in apply");
 
 const exe = join(ROOT, "bin", process.platform === "win32" ? "codeidx-mcp.exe" : "codeidx-mcp");
 assert.ok(existsSync(exe), "engine binary missing: " + exe);
@@ -79,6 +84,9 @@ assert.ok(registration.entry.env.HF_HOME.startsWith(ROOT));
 const subscription = recorded.handlers.get("session/event");
 assert.ok(subscription, "session/event must be subscribed");
 assert.deepEqual(subscription.options, { global: true });
+const injectSubscription = recorded.handlers.get("webserver/index-inject");
+assert.ok(injectSubscription, "webserver/index-inject must be subscribed");
+assert.deepEqual(injectSubscription.options, { global: true });
 
 const byPath = new Map(recorded.routes.map((entry) => [entry.path, entry]));
 const route = byPath.get("/dsh-codeidx/api");
@@ -88,6 +96,9 @@ assert.ok(byPath.get("/dsh-codeidx/api/stream"), "SSE stream route registered");
 assert.equal(byPath.get("/dsh-codeidx/api/stream").kind, "exact");
 assert.ok(byPath.get("/dsh-codeidx/api/config"), "config route registered");
 assert.equal(byPath.get("/dsh-codeidx/api/config").kind, "exact");
+for (const entry of recorded.routes) {
+  assert.equal(entry.auth, "required", entry.path + " must require host authentication");
+}
 
 const session = { id: "session-verify" };
 const emit = (event) => subscription.handler(session, event);
@@ -164,6 +175,11 @@ assert.equal((await route.resource(new Request("http://local/dsh-codeidx/api/mou
 const status = await (await route.resource(new Request("http://local/dsh-codeidx/api/status"))).json();
 assert.equal(status.ok, true);
 assert.equal(status.server.registered, true);
+assert.ok(status.download && typeof status.download === "object", "status exposes model download progress");
+assert.equal(status.download.state, "idle", "download state starts idle");
+assert.ok(Array.isArray(status.model.sources) && status.model.sources.length === 2, "model status lists both sources");
+const badDownloadRes = await route.resource(new Request("http://local/dsh-codeidx/api/model/download?source=unknown"));
+assert.equal(badDownloadRes.status, 400, "unknown model download source is rejected");
 
 // --- SSE push instead of polling -------------------------------------------
 const frames = [];
@@ -210,6 +226,8 @@ assert.ok(!client.includes("const CSS = ["), "styles live in panel.css, not in t
 assert.ok(byPath.get("/dsh-codeidx/asset/panel.css"), "stylesheet route registered");
 assert.match(css, /backdrop-filter:\s*blur/, "the panel blurs what sits behind it");
 assert.match(css, /color-mix\(in srgb/, "translucent surfaces stay theme-driven");
+assert.match(css, /\.dci-set-progress-track/, "model download progress bar has styles");
+assert.match(css, /\.dci-set-select/, "model source selector has styles");
 assert.ok(!/\.dci-split\b/.test(css), "no extra draggable divider bars in the panel");
 assert.ok(!/col-resize/.test(css), "nothing advertises a column-resize cursor any more");
 assert.match(css, /\.dci-left\b/, "the left column wraps the project switcher above a scrolling timeline");
@@ -273,6 +291,11 @@ assert.equal(Config.toJSON().dict.panel.type, "boolean", "toJSON keeps the shape
 assert.deepEqual(Config.toJSON().dict.panel.meta.volatile, true, "volatile survives serialization");
 assert.ok(!JSON.stringify(Config.toJSON()).includes("function"), "serialized schema is plain JSON");
 assert.match(client, /plugins\.row\.config/, "settings page registered on the row slot");
+assert.match(client, /useModelDownload/, "settings page tracks model download state");
+assert.match(client, /model\/download/, "settings page can trigger model download");
+assert.match(client, /value: "auto"/, "download source selector offers auto");
+assert.match(client, /value: "modelscope"/, "download source selector offers ModelScope");
+assert.match(client, /value: "huggingface"/, "download source selector offers HuggingFace");
 assert.match(client, /key: ROW_KEY/, "the settings page keys by <package>#<row id>");
 assert.match(client, /const ROW_KEY = PACKAGE \+ "#" \+ ROW_ID/, "the row key is composed from the package name and patch row id");
 assert.ok(!client.includes("key: ROW_ID + \"#\" + ROW_ID"), "the row id alone never keys the slot");
@@ -301,7 +324,13 @@ const readConfig = (rowConfig) => {
 assert.equal(readConfig({}).panel, true, "no row config means the panel is on");
 assert.equal(readConfig({ panel: false }).panel, false, "an explicit off reaches the effective switches");
 assert.equal(readConfig({ panel: { get: () => false } }).panel, false, "a volatile reference is unwrapped for the page");
-// --- 路由鉴权：委托 connection.requestRejection ------------------------------
+// --- 路由鉴权：交给 DSH 0.3 WebServer 的 auth: "required" --------------------
+const hostSource = read("lib/index.js");
+assert.ok(!/ctx\.get\(["']connection["']\)|typeof connection\.requestRejection/.test(hostSource),
+  "DSH 0.3 removed connection.requestRejection; the host must not call it");
+assert.match(hostSource, /model\/download/, "host API exposes model download");
+assert.match(hostSource, /from "\.\/model\.js"/, "host uses the shared model module");
+let touchedConnection = false;
 const guarded = [];
 apply({
   mcpManager: { register: () => () => {}, list: () => [], restart: () => {} },
@@ -310,26 +339,20 @@ apply({
   on: () => () => {},
   workspace: { path: "E:/dsh/插件" },
   get(service) {
-    if (service !== "connection") return undefined;
-    return {
-      requestRejection: ({ headers }) => {
-        const cookie = typeof headers?.get === "function" ? headers.get("cookie") : headers?.cookie ?? headers?.Cookie;
-        return cookie ? undefined : 401;
-      },
-    };
+    if (service === "connection") touchedConnection = true;
+    return undefined;
   },
 }, {});
+assert.ok(!touchedConnection, "the host plugin must not read the removed connection service");
+assert.equal(guarded.length, 4, "the API prefix, stream, stylesheet, and config routes are registered");
+for (const entry of guarded) assert.equal(entry.auth, "required", entry.path + " must declare auth: required");
 const prefix = guarded.find((entry) => entry.kind === "prefix");
-assert.ok(prefix, "the API prefix is registered behind the guard");
-assert.equal((await prefix.resource(new Request("http://local/dsh-codeidx/api/status"))).status, 401,
-  "an unauthenticated API call is refused");
-assert.equal((await prefix.resource(new Request("http://local/dsh-codeidx/api/status", { headers: { cookie: "session=x" } }))).status, 200,
-  "an authenticated API call passes");
+assert.ok(prefix, "the API prefix is registered with host authentication");
+assert.equal((await prefix.resource(new Request("http://local/dsh-codeidx/api/status"))).status, 200,
+  "the route resource is reached after WebServer authentication");
 for (const path of ["/dsh-codeidx/api/stream", "/dsh-codeidx/api/config", "/dsh-codeidx/asset/panel.css"]) {
   const route = guarded.find((entry) => entry.path === path);
   assert.ok(route, path + " is registered");
-  const res = { status: 0, writeHead(status) { this.status = status; }, end() {} };
-  route.handler({ method: "GET", url: path, headers: {} }, res);
-  assert.equal(res.status, 401, path + " refuses an unauthenticated caller");
+  assert.equal(route.auth, "required", path + " requires host authentication");
 }
-console.log("ok: manifest, identity, MCP registration, ledger, status API, auth guard, panel.css (blur/splitter/scroll) + row config");
+console.log("ok: manifest, identity, MCP registration, ledger, status API, host auth, panel.css (blur/splitter/scroll) + row config");

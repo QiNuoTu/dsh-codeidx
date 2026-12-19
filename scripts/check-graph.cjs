@@ -191,7 +191,7 @@ const scenario = exportsObject.__test.buildModel(ops);
 const starTree = exportsObject.__test.StarMap({ model: scenario, focus: null, hover: null, onPick() {}, onHover() {}, resetKey: "e:/proj" });
 assert.ok(JSON.stringify(starTree).includes("dci-recenter"), "the star map offers a recentre control");
 assert.ok(serialized.includes("dci-left"), "the left column wraps switcher + timeline");
-// --- 星图几何：按真实宽高做椭圆布局、中心必须落在盒子正中 ------------------
+// --- 星图几何：极坐标统计图，中心必须落在盒子正中，行星按轨道均匀分布 ----
 for (const box of [{ w: 900, h: 420 }, { w: 520, h: 720 }, { w: 1200, h: 300 }, { w: 700, h: 700 }]) {
   const geo = exportsObject.__test.radialLayout(scenario, box);
   assert.equal(geo.cx, box.w / 2, "layout centre x = half width (" + box.w + "x" + box.h + ")");
@@ -204,13 +204,45 @@ for (const box of [{ w: 900, h: 420 }, { w: 520, h: 720 }, { w: 1200, h: 300 }, 
   for (const value of geo.pos.values()) {
     assert.ok(Number.isFinite(value.x) && Number.isFinite(value.y), "grabbed coordinates stay finite");
   }
-  const onRing = [...scenario.files.values()].every((file) => {
+  const fileOrbits = geo.orbits && geo.orbits.files ? geo.orbits.files : [];
+  assert.ok(fileOrbits.length >= 1, "at least one file orbit exists when files are present");
+  const onOrbit = [...scenario.files.values()].every((file) => {
     const p = geo.pos.get(file.key);
     if (!p) return false;
-    // 正圆判定：到中心的距离必须等于 R1（允许 0.5px 取整误差）
-    return Math.abs(Math.hypot(p.x - geo.cx, p.y - geo.cy) - geo.R1) < 0.6;
+    return fileOrbits.some((r) => Math.abs(Math.hypot(p.x - geo.cx, p.y - geo.cy) - r) < 0.6);
   });
-  assert.ok(onRing, "every file sits on a circle of radius R1 (" + box.w + "x" + box.h + ")");
+  assert.ok(onOrbit, "every file sits on a file orbit (" + box.w + "x" + box.h + ")");
+  assert.equal(geo.arcs.reduce((sum, arc) => sum + arc.count, 0), scenario.files.size, "directory chart covers every file");
+  assert.ok(geo.arcs.every((arc) => arc.a1 > arc.a0), "directory arcs have positive spans");
+}
+
+// --- 高密度行星也要分布开：不允许两颗行星挤在同一位置 ---
+{
+  const X = exportsObject.__test;
+  const files = new Map();
+  const symbols = new Map();
+  const projects = new Map([["E:/dense", { key: "project:E:/dense", path: "E:/dense", name: "dense", touches: [] }]]);
+  for (let i = 0; i < 60; i += 1) {
+    const path = "src/d" + (i % 5) + "/f" + i + ".ts";
+    files.set(path, { key: "file:" + path, kind: "file", path, dir: "src/d" + (i % 5), name: "f" + i + ".ts", touches: [1], changed: false, failed: false, cats: {} });
+  }
+  for (let i = 0; i < 80; i += 1) {
+    const path = "src/d" + (i % 5) + "/f" + (i % 60) + ".ts";
+    symbols.set("sym:" + i, { key: "sym:" + i, kind: "symbol", name: "fn" + i, file: path, line: 1, touches: [1] });
+  }
+  const dense = { files, symbols, projects, chains: [] };
+  const geo = X.radialLayout(dense, { w: 900, h: 560 });
+  assert.ok(geo.orbits.files.length >= 2, "dense files spread across multiple orbits");
+  const points = [...files.values()].concat([...symbols.values()]).map((item) => geo.pos.get(item.key)).filter(Boolean);
+  for (let i = 0; i < points.length; i += 1) {
+    for (let j = i + 1; j < points.length; j += 1) {
+      const gap = Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y);
+      assert.ok(gap >= 12, "dense planets stay apart (" + gap.toFixed(1) + ")");
+    }
+  }
+  const chartTree = JSON.stringify(X.StarMap({ model: dense, focus: null, hover: null, onPick() {}, onHover() {}, resetKey: "dense", size: { w: 900, h: 560 } }));
+  assert.ok(chartTree.includes("dci-star-legend"), "directory legend is rendered");
+  assert.ok(chartTree.includes("%"), "chart carries percentage labels or legend values");
 }
 
 // --- 核心点绝不重叠：重叠的命中区会让 hover 乒乓、星图闪烁 ------------------

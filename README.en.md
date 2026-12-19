@@ -5,8 +5,8 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.2.1-blue" alt="version 0.2.1"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/DSH-%3E%3D0.2.0%20%3C0.3.0-6e40c9" alt="DSH &gt;=0.2.0 &lt;0.3.0"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="version 0.4.0"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/DSH-%5E0.3.0--rc.4-6e40c9" alt="DSH ^0.3.0-rc.4"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#overview"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
   <a href="#known-limits"><img src="https://img.shields.io/badge/platform-win32--x64%20%7C%20linux--x64%20%7C%20darwin--arm64-0078D4" alt="platform win32-x64 / linux-x64 / darwin-arm64"></a>
@@ -19,7 +19,7 @@
 
 <p align="center"><b>What it does for the AI</b>: it swaps "read the whole repo" for "pull exactly what is needed" — the model uses the repo map to locate files, symbol search to land straight on definitions and implementations, and call chains to see what calls what, then pulls only the matched symbol bodies into context. On a large repository that means fewer file sweeps, fewer guessed paths, fewer hallucinations, and tokens spent on real code.</p>
 
-<p align="center"><a href="README.md">中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="#install">Install</a> · <a href="#panel">Panel</a> · <a href="#known-limits">Known limits</a></p>
+<p align="center"><a href="README.md">中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/RELEASE-0.4.0.en.md">0.4.0 release notes</a> · <a href="#install">Install</a> · <a href="#panel">Panel</a> · <a href="#known-limits">Known limits</a></p>
 
 ![Index panel: star map view](docs/images/panel-star-map.png)
 
@@ -27,9 +27,11 @@
 
 dsh-codeidx is **designed exclusively for DeepSeek Harness**: it is not a general-purpose codeidx distribution, but the layer that assembles codeidx into DSH — MCP registration, per-session ledger, and the visualization panel all depend on DSH's host capabilities and cannot run standalone outside DSH. To use codeidx on the command line or in another tool, take the [upstream](#engine-source) directly.
 
-Plugin version **0.2.1** includes the upstream codeidx engine **v0.2.3**, vendored under `engine/`. This repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads.
+Plugin version **0.4.0** includes the upstream codeidx engine **v0.2.3**, vendored under `engine/`. This repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads; npm installs can download the embedding model from the plugin settings page with one click.
 
-**Runtime**: supports DeepSeek Harness `>=0.2.0 <0.3.0` (see `engines.dsh` in `package.json`, i.e. DSH 0.2.x) and Node.js `>=22`; engines are published per platform: Windows x64, Linux x64, macOS arm64 (Apple Silicon).
+**Runtime**: supports DeepSeek Harness `^0.3.0-rc.4` (see `engines.dsh` in `package.json`, i.e. the DSH 0.3.0 series), **the DSH 0.2.0 baseline is no longer supported**, and Node.js `>=22`; engines are published per platform: Windows x64, Linux x64, macOS arm64 (Apple Silicon).
+
+**What's new in 0.4.0**: one-click embedding-model download on the plugin settings page (ModelScope → HuggingFace automatic fallback, with a manual source selector); the CLI downloader supports the same automatic source fallback; the minimum baseline is explicitly the DSH 0.3.0 series and the **DSH 0.2.0 baseline is no longer supported**. This release also carries the 0.3.0 DSH 0.3 adaptation, host-managed authentication, and star-map redesign. See the [0.4.0 release notes](docs/RELEASE-0.4.0.en.md).
 
 **For the AI**: registers `codeidx-mcp` (stdio) as an MCP server. Full tool names `mcp__dsh-codeidx__*`, 14 tools:
 
@@ -60,7 +62,7 @@ Three ways; pick one.
 npm install dsh-codeidx
 ```
 
-The main package only carries the plugin itself. The engine ships as per-platform packages (`@thatgfsj/dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`, internal dependencies you never name yourself) and npm installs only the one matching your platform. **The model is not part of any npm package** — download it once per [Embedding model](#embedding-model-vector-search-only); without it everything works except vector search.
+The main package only carries the plugin itself. The engine ships as per-platform packages (`@thatgfsj/dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`, internal dependencies you never name yourself) and npm installs only the one matching your platform. **The model is not part of any npm package** — download it with one click on the plugin settings page (see [Embedding model](#embedding-model-vector-search-only)); without it everything works except vector search.
 
 Supported: Linux x64 (glibc ≥ 2.39), Windows x64, macOS Apple Silicon. No prebuilt Intel Mac package yet (see [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)).
 
@@ -80,9 +82,9 @@ Alternatively, download the package for your platform from [Releases](https://gi
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.2.1-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.2.1-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.2.1-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.4.0-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.4.0-linux-x64.zip` |
+| macOS arm64 | `dsh-codeidx-0.4.0-darwin-arm64.zip` |
 
 Every zip has a matching `.sha256` file; `sha256sum -c` verifies it directly. On Windows, run:
 
@@ -99,14 +101,17 @@ Then enable the `dsh-codeidx` row on the Plugins page.
 
 Keyword search works right after install; **vector search needs an ONNX embedding model** (bge-small-zh-v1.5, ~90MB). Installing from this repo or from a Release zip already includes it, so you can skip this section.
 
-Without the model the plugin still starts and all 14 tools work — only vector search is unavailable. The header chip, the panel's session overview, and the Plugins page all say the model is missing and how to get it.
+Without the model the plugin still starts and all 14 tools work — only vector search is unavailable. The plugin settings page, the header chip, and the panel's session overview all say the model is missing and how to get it.
 
-One-command download (ModelScope by default, into `~/.cache/codeidx-mcp`):
+One-click download: open the DSH Plugins page, then the config page for the `dsh-codeidx` row, and click **Download**. It tries ModelScope first and automatically falls back to HuggingFace on failure; you can also pick Auto / ModelScope / HuggingFace in the download-source selector (a manual choice is tried first and still falls back to the other mirror). Progress is shown on the page, and the model lands in `~/.cache/codeidx-mcp` (the cache the engine reads).
+
+Equivalent CLI commands (automatic fallback by default, into `~/.cache/codeidx-mcp`):
 
 ```sh
-node scripts/fetch-model.cjs                      # ModelScope
-node scripts/fetch-model.cjs --source huggingface # HuggingFace
-node scripts/fetch-model.cjs --dir D:/models      # custom cache root (point HF_HOME at it too)
+node scripts/fetch-model.cjs                       # auto: ModelScope → HuggingFace
+node scripts/fetch-model.cjs --source modelscope   # prefer ModelScope, fall back to HuggingFace
+node scripts/fetch-model.cjs --source huggingface  # prefer HuggingFace, fall back to ModelScope
+node scripts/fetch-model.cjs --dir D:/models       # custom cache root (point HF_HOME at it too)
 ```
 
 Manual download — the same model is mirrored on ModelScope <https://modelscope.cn/models/Xenova/bge-small-zh-v1.5> and HuggingFace <https://huggingface.co/Xenova/bge-small-zh-v1.5>. You need these five files:
@@ -130,7 +135,7 @@ Lay them out the way hf-hub expects. `<cache>` defaults to `~/.cache/codeidx-mcp
 <cache>/models--Xenova--bge-small-zh-v1.5/snapshots/<rev>/tokenizer_config.json
 ```
 
-No need to reinstall the plugin afterwards: the next mount picks up the vectors.
+No need to reinstall the plugin afterwards: the next mount picks up the vectors. Re-downloading from the plugin settings page works the same way.
 
 ## Usage
 
@@ -144,7 +149,7 @@ Every call appears in the panel as it happens. The top-bar capsule shows MCP con
 
 - **KPI strip**: calls, success rate, in-flight, P50/P95 latency, file/symbol/link counts, Δ changes, call-rhythm sparkline.
 - **Timeline (left)**: one row per call, newest first, category colors, failures in red. The project switcher on top scopes the whole panel to one mounted project.
-- **Star map (default stage)**: projects at the center, files on the inner ring (dot size = touch count), symbols on the outer ring; directories form colored arcs, call chains bundle toward the center. Wheel zoom, drag pan, double-click reset.
+- **Star map (default stage)**: the ring is a polar statistical chart — projects at the center, directory shares drawn as a proportion ring with percentage ticks and concentric gridlines; files and symbols are spread across multiple concentric orbits and evenly divided around each full circle (dot size = touch count), so planets no longer pile onto one ring; call chains bundle toward the center. The top-left legend shows the directory shares. Wheel zoom, drag pan, double-click reset.
 - **Swimlanes**: a time Gantt by category with a pinned category bar chart at the bottom (height = calls, red cap = failures).
 - **Inspector (right)**: session overview when nothing is selected (category donut, hot files, slowest calls, failures); full arguments and result text when something is. Hover highlights, click pins the filter, Esc clears.
 
@@ -180,6 +185,7 @@ The engine ships separately on npm as well (`@thatgfsj/codeidx`: launcher plus f
 node scripts/verify.mjs        # manifest / bundled deps / MCP registration / ledger / Config contract
 node scripts/check-graph.cjs   # ledger projection & layout
 node scripts/check-render.cjs  # panel rendering
+node scripts/check-model.cjs   # embedding-model detection + one-click download fallback
 node scripts/package-release.cjs  # build the release zip (dist/)
 ```
 

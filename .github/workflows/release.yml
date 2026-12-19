@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号（不含 v），例如 0.2.1'
+        description: '版本号（不含 v），例如 0.4.0'
         required: true
         type: string
 
@@ -247,8 +247,16 @@ jobs:
         shell: bash
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${TAG#v}"
+          NOTES="docs/RELEASE-${VERSION}.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" artifacts/*.zip artifacts/*.zip.sha256 --clobber
+            if [ -f "$NOTES" ]; then
+              gh release edit "$TAG" --notes-file "$NOTES"
+            fi
+          elif [ -f "$NOTES" ]; then
+            gh release create "$TAG" artifacts/*.zip artifacts/*.zip.sha256 \
+              --title "$TAG" --notes-file "$NOTES"
           else
             gh release create "$TAG" artifacts/*.zip artifacts/*.zip.sha256 \
               --title "$TAG" --generate-notes

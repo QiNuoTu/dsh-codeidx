@@ -9,8 +9,8 @@ const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
 const pkg = JSON.parse(read("package.json"));
 assert.equal(pkg.name, "dsh-codeidx");
-assert.equal(pkg.version, "0.2.1");
-assert.equal(pkg.engines.dsh, ">=0.2.0 <0.3.0");
+assert.equal(pkg.version, "0.4.0");
+assert.equal(pkg.engines.dsh, "^0.3.0-rc.4");
 if (exists("engine/Cargo.toml")) {
   const engineManifest = read("engine/Cargo.toml");
   assert.match(engineManifest, /version\s*=\s*"0\.2\.3"/, "vendored engine workspace version");
@@ -21,6 +21,7 @@ if (exists("engine/Cargo.toml")) {
 }
 for (const [name, version] of Object.entries(pkg.optionalDependencies)) assert.equal(version, pkg.version, name + " version mismatch");
 assert.ok(exists(pkg.dsh.bundle.patch.replace(/^\.\//, "")), "bundle patch missing");
+assert.ok(exists("lib/model.js"), "shared embedding-model module missing");
 for (const [key, value] of Object.entries(pkg.exports)) {
   if (typeof value !== "string" || value.includes("*")) continue;
   const rel = value.replace(/^\.\//, "");
@@ -28,4 +29,5 @@ for (const [key, value] of Object.entries(pkg.exports)) {
 }
 for (const lang of ["zh", "en"]) JSON.parse(read("locale/" + lang + ".json"));
 assert.ok(exists("CHANGELOG.md"), "CHANGELOG.md missing");
+assert.ok(exists("docs/RELEASE-" + pkg.version + ".md"), "release notes missing for " + pkg.version);
 console.log("manifest ok");
