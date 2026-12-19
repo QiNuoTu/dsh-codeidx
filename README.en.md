@@ -5,7 +5,7 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="version 0.4.0"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.3.2-blue" alt="version 0.3.2"></a>
   <a href="#install"><img src="https://img.shields.io/badge/DSH-%5E0.3.0--rc.4-6e40c9" alt="DSH ^0.3.0-rc.4"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#overview"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
@@ -19,7 +19,7 @@
 
 <p align="center"><b>What it does for the AI</b>: it swaps "read the whole repo" for "pull exactly what is needed" — the model uses the repo map to locate files, symbol search to land straight on definitions and implementations, and call chains to see what calls what, then pulls only the matched symbol bodies into context. On a large repository that means fewer file sweeps, fewer guessed paths, fewer hallucinations, and tokens spent on real code.</p>
 
-<p align="center"><a href="README.md">中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/RELEASE-0.4.0.en.md">0.4.0 release notes</a> · <a href="#install">Install</a> · <a href="#panel">Panel</a> · <a href="#known-limits">Known limits</a></p>
+<p align="center"><a href="README.md">中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/RELEASE-0.3.2.en.md">0.3.2 release notes</a> · <a href="#install">Install</a> · <a href="#panel">Panel</a> · <a href="#known-limits">Known limits</a></p>
 
 ![Index panel: star map view](docs/images/panel-star-map.png)
 
@@ -27,11 +27,11 @@
 
 dsh-codeidx is **designed exclusively for DeepSeek Harness**: it is not a general-purpose codeidx distribution, but the layer that assembles codeidx into DSH — MCP registration, per-session ledger, and the visualization panel all depend on DSH's host capabilities and cannot run standalone outside DSH. To use codeidx on the command line or in another tool, take the [upstream](#engine-source) directly.
 
-Plugin version **0.4.0** includes the upstream codeidx engine **v0.2.3**, vendored under `engine/`. This repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads; npm installs can download the embedding model from the plugin settings page with one click.
+Plugin version **0.3.2** includes the upstream codeidx engine **v0.2.3**, vendored under `engine/`. This repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads; npm installs can download the embedding model from the plugin settings page with one click.
 
 **Runtime**: supports DeepSeek Harness `^0.3.0-rc.4` (see `engines.dsh` in `package.json`, i.e. the DSH 0.3.0 series), **the DSH 0.2.0 baseline is no longer supported**, and Node.js `>=22`; engines are published per platform: Windows x64, Linux x64, macOS arm64 (Apple Silicon).
 
-**What's new in 0.4.0**: one-click embedding-model download on the plugin settings page (ModelScope → HuggingFace automatic fallback, with a manual source selector); the CLI downloader supports the same automatic source fallback; the minimum baseline is explicitly the DSH 0.3.0 series and the **DSH 0.2.0 baseline is no longer supported**. This release also carries the 0.3.0 DSH 0.3 adaptation, host-managed authentication, and star-map redesign. See the [0.4.0 release notes](docs/RELEASE-0.4.0.en.md).
+**What's new in 0.3.2**: one-click embedding-model download on the plugin settings page (ModelScope → HuggingFace automatic fallback, with a manual source selector); the CLI downloader supports the same automatic source fallback; the minimum baseline is explicitly the DSH 0.3.0 series and the **DSH 0.2.0 baseline is no longer supported**. This release also carries the 0.3.0 DSH 0.3 adaptation, host-managed authentication, and star-map redesign. See the [0.3.2 release notes](docs/RELEASE-0.3.2.en.md).
 
 **For the AI**: registers `codeidx-mcp` (stdio) as an MCP server. Full tool names `mcp__dsh-codeidx__*`, 14 tools:
 
@@ -82,9 +82,9 @@ Alternatively, download the package for your platform from [Releases](https://gi
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.4.0-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.4.0-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.4.0-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.3.2-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.3.2-linux-x64.zip` |
+| macOS arm64 | `dsh-codeidx-0.3.2-darwin-arm64.zip` |
 
 Every zip has a matching `.sha256` file; `sha256sum -c` verifies it directly. On Windows, run:
 
@@ -104,6 +104,8 @@ Keyword search works right after install; **vector search needs an ONNX embeddin
 Without the model the plugin still starts and all 14 tools work — only vector search is unavailable. The plugin settings page, the header chip, and the panel's session overview all say the model is missing and how to get it.
 
 One-click download: open the DSH Plugins page, then the config page for the `dsh-codeidx` row, and click **Download**. It tries ModelScope first and automatically falls back to HuggingFace on failure; you can also pick Auto / ModelScope / HuggingFace in the download-source selector (a manual choice is tried first and still falls back to the other mirror). Progress is shown on the page, and the model lands in `~/.cache/codeidx-mcp` (the cache the engine reads).
+
+![Plugin settings: one-click embedding model download](docs/images/panel-model-download.png)
 
 Equivalent CLI commands (automatic fallback by default, into `~/.cache/codeidx-mcp`):
 

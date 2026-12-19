@@ -1,4 +1,4 @@
-# dsh-codeidx v0.4.0
+# dsh-codeidx v0.3.2
 
 Released: 2026-12-19
 
@@ -6,7 +6,7 @@ Adds one-click embedding-model download with automatic source fallback to the pl
 
 ## Compatibility
 
-- Plugin version is now **0.4.0**; `engines.dsh` is `^0.3.0-rc.4`, covering the DeepSeek Harness 0.3.0 series.
+- Plugin version is now **0.3.2**; `engines.dsh` is `^0.3.0-rc.4`, covering the DeepSeek Harness 0.3.0 series.
 - **The DSH 0.2.0 baseline is no longer supported** (0.2.x is no longer supported either); upgrade to the DSH 0.3.0 series before installing this plugin.
 - The engine remains upstream codeidx **v0.2.3**; there is no engine binary behavior change in this release. Node.js `>=22` is still required.
 

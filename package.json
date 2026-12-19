@@ -1,6 +1,6 @@
 {
   "name": "dsh-codeidx",
-  "version": "0.4.0",
+  "version": "0.3.2",
   "description": "codeidx 本地代码索引：挂载 codeidx MCP 服务（14 个工具），在会话视图栏提供只读的「索引」观测面板，并在插件设置页支持嵌入模型一键下载与自动换源。",
   "license": "GPL-3.0-or-later",
   "keywords": ["dsh-plugin", "deepseek-harness", "dsh", "codeidx", "mcp", "code-index"],
@@ -43,9 +43,9 @@
     "verify": "node scripts/verify.mjs"
   },
   "optionalDependencies": {
-    "@thatgfsj/dsh-codeidx-linux-x64": "0.4.0",
-    "@thatgfsj/dsh-codeidx-win32-x64": "0.4.0",
-    "@thatgfsj/dsh-codeidx-darwin-arm64": "0.4.0"
+    "@thatgfsj/dsh-codeidx-linux-x64": "0.3.2",
+    "@thatgfsj/dsh-codeidx-win32-x64": "0.3.2",
+    "@thatgfsj/dsh-codeidx-darwin-arm64": "0.3.2"
   },
   "publishConfig": {
     "access": "public",

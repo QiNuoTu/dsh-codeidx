@@ -1,19 +1,19 @@
 # 发布流程
 
-一次发布 = 打 tag（或手动触发）→ CI 在三平台各自编译引擎、跑强制真实向量冒烟、打包 → 汇成一个 GitHub Release；**推 tag 时还会发到 npm**（插件主包 + 三个平台子包）。目标版本：插件 **0.4.0** / 上游引擎 **0.2.3**。全部步骤在 CI 里完成，本地不需要交叉编译。
+一次发布 = 打 tag（或手动触发）→ CI 在三平台各自编译引擎、跑强制真实向量冒烟、打包 → 汇成一个 GitHub Release；**推 tag 时还会发到 npm**（插件主包 + 三个平台子包）。目标版本：插件 **0.3.2** / 上游引擎 **0.2.3**。全部步骤在 CI 里完成，本地不需要交叉编译。
 
 ## 触发
 
 两种方式等价，产物一致：
 
-1. **推 tag**（常规）：`git tag v0.4.0 && git push origin v0.4.0`。
-2. **手动**（重发/补发）：Actions → **Release** → *Run workflow* → 填版本号（不含 `v`，例如 `0.4.0`）。目标 tag 已存在时沿用，发布 Job 用 `gh release upload --clobber` 覆盖资产。
+1. **推 tag**（常规）：`git tag v0.3.2 && git push origin v0.3.2`。
+2. **手动**（重发/补发）：Actions → **Release** → *Run workflow* → 填版本号（不含 `v`，例如 `0.3.2`）。目标 tag 已存在时沿用，发布 Job 用 `gh release upload --clobber` 覆盖资产。
 
 **手动触发只构建、不发 npm**（`npm` job 的条件是 `startsWith(github.ref, 'refs/tags/v')`）。想先预演再发，就用手动触发跑一遍。
 
 ## 发布说明
 
-每个版本的 GitHub Release 正文放在 `docs/RELEASE-<版本>.md`（例如 `docs/RELEASE-0.4.0.md`）。`release` job 会优先用 `gh release create --notes-file` 读取它；文件不存在时才回退 `--generate-notes`。更新已有 Release 资产时也会同步更新说明。
+每个版本的 GitHub Release 正文放在 `docs/RELEASE-<版本>.md`（例如 `docs/RELEASE-0.3.2.md`）。`release` job 会优先用 `gh release create --notes-file` 读取它；文件不存在时才回退 `--generate-notes`。更新已有 Release 资产时也会同步更新说明。
 
 发布新版本前先补该文件，并在 `CHANGELOG.md` 记录同一组改动；`scripts/check-manifest.cjs` 会校验当前版本对应的发布说明存在。
 
@@ -65,7 +65,7 @@ node scripts/verify.mjs            # 当前平台引擎 + DSH 注册、台账、
 
 1. 校验标签与 `package.json` 版本一致；
 2. 下载 `npm-*` artifact，`npm pack` 出主包；
-3. 断言三个平台子包 + 主包共四个 tarball 都在；主包版本为插件 0.4.0，平台包版本与其一致；
+3. 断言三个平台子包 + 主包共四个 tarball 都在；主包版本为插件 0.3.2，平台包版本与其一致；
 4. **先发平台子包，最后发主包**；已发布的版本自动跳过，所以失败后可以直接重跑；
 5. 认证用仓库 Secrets 的 `NPM_TOKEN`（npm Automation token，可绕过 2FA）。
 
@@ -119,7 +119,7 @@ dsh-codeidx-<版本>.tgz                          # 主包（不带 scope），�
    ```
 
 4. 解压 win zip，跑 `pwsh -File scripts/attach-profile.ps1`，确认插件页出现 `dsh-codeidx` 行并能打开（详见 README 的「安装」）。
-5. npm 侧：`npm view dsh-codeidx version` 与三个 scope 子包 `npm view @thatgfsj/dsh-codeidx-<platform> version` 都应等于新版本；检查 tarball/安装时确认主包为 `0.4.0`，引擎子包与 `optionalDependencies` 版本一致，再在空目录 `npm install dsh-codeidx@0.4.0` 验证引擎能启动。
+5. npm 侧：`npm view dsh-codeidx version` 与三个 scope 子包 `npm view @thatgfsj/dsh-codeidx-<platform> version` 都应等于新版本；检查 tarball/安装时确认主包为 `0.3.2`，引擎子包与 `optionalDependencies` 版本一致，再在空目录 `npm install dsh-codeidx@0.3.2` 验证引擎能启动。
 
 ## 回滚
 
