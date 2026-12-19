@@ -19,6 +19,12 @@ Adds one-click embedding-model download with automatic source fallback to the pl
 - Model detection and download logic now live in `lib/model.js`, shared by the Host API and `scripts/fetch-model.cjs`; the CLI gains `--source auto` (default), with `--source modelscope|huggingface` as the preferred source.
 - New Host API `GET /dsh-codeidx/api/model/download?source=auto|modelscope|huggingface[&force=1]`; `/api/status` reports `download` progress, and routes keep using host-managed `auth: "required"`.
 
+## Star map directory ring interaction
+
+- Directory slices and the top-left legend can be selected with the mouse; click again, press Esc, or click empty space to clear. Selection highlights that directory's files and symbols and shows a directory summary in the inspector.
+- Selected or hovered slices grow radially inward and outward, making small, dense slices easier to see and hit.
+- When data is dense the directory ring shrinks inward to free radial space for the orbits and reduce local crowding.
+
 ## 0.3.0 changes included since v0.2.1
 
 - Aligns with the DSH 0.3.0 series: plugin HTTP routes rely on the host WebServer (`auth: "required"`) and the deprecated `connection.requestRejection` guard is removed; the browser half reads volatile configuration synced by the Host.
@@ -29,7 +35,7 @@ Adds one-click embedding-model download with automatic source fallback to the pl
 - `node scripts/check-manifest.cjs`
 - `node scripts/check-model.cjs` (installed/missing/partial detection plus automatic fallback, preferred source, all-source failure, and invalid source)
 - `node scripts/check-graph.cjs`
-- `node scripts/check-render.cjs`
+- `node scripts/check-render.cjs` (directory ring interaction, radial growth, and dense-layout shrink)
 - `node scripts/verify.mjs`
 
 All self-checks pass. Real-browser screenshot verification was not performed in this environment.

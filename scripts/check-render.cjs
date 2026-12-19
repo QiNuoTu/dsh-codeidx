@@ -183,4 +183,67 @@ if(!/dci-map-stats[\s\S]{0,400}文件/.test(mapTree))throw new Error("统计应�
   if (donutRows !== statsItems) throw new Error("饼图图例必须来自不过滤的统计模型，实际 " + donutRows + " / " + statsItems);
 }
 
+// --- 星图目录环：可鼠标选中，选中扇区径向生长，密集布局收缩目录环 ---
+{
+  const pickedDir = [];
+  const expanded = expand(R.createElement(X.StarMap, {
+    model: multi,
+    focus: { type: "dir", id: "E:/proj-a/src" },
+    hover: null,
+    onPick: (next) => pickedDir.push(next),
+    onHover() {},
+    size: { w: 900, h: 420 },
+  }));
+  let selectedArcWidth = 0;
+  let arcGroups = 0;
+  let clickNode = null;
+  (function scan(n) {
+    if (Array.isArray(n)) return n.forEach(scan);
+    if (!n || typeof n !== "object") return;
+    if (typeof n.t === "function") return scan(n.t({ ...(n.p || {}) }));
+    const p = n.p || {};
+    if (typeof p.key === "string" && p.key.indexOf("arcg:") === 0) {
+      arcGroups += 1;
+      if (typeof p.onClick !== "function" || typeof p.onMouseEnter !== "function") throw new Error("目录扇区应支持鼠标悬停/点击");
+      if (!clickNode) clickNode = n;
+    }
+    if (p.key === "arc:E:/proj-a/src") selectedArcWidth = Number(p.strokeWidth);
+    scan(n.c);
+  })(expanded);
+  if (arcGroups < 2) throw new Error("目录环应渲染多个可交互扇区，实际 " + arcGroups);
+  if (!(selectedArcWidth > 14)) throw new Error("选中扇区应径向生长，实际宽度 " + selectedArcWidth);
+  if (!clickNode) throw new Error("目录扇区缺少点击处理");
+  clickNode.p.onClick({ stopPropagation() {} });
+  if (!pickedDir[0] || pickedDir[0].type !== "dir" || typeof pickedDir[0].id !== "string") throw new Error("点击目录扇区应回传 {type:'dir',id}");
+
+  const pickedLegend = [];
+  const legendExpanded = expand(R.createElement(X.StarMap, {
+    model: multi, focus: null, hover: null,
+    onPick: (next) => pickedLegend.push(next), onHover() {}, size: { w: 900, h: 420 },
+  }));
+  let legendButton = null;
+  (function scanLegend(n) {
+    if (Array.isArray(n)) return n.forEach(scanLegend);
+    if (!n || typeof n !== "object" || legendButton) return;
+    if (typeof n.t === "function") return scanLegend(n.t({ ...(n.p || {}) }));
+    const p = n.p || {};
+    if (p.className === "dci-star-legend-row" && typeof p.onClick === "function") legendButton = n;
+    else scanLegend(n.c);
+  })(legendExpanded);
+  if (!legendButton) throw new Error("目录图例行应可点击");
+  legendButton.p.onClick({});
+  if (!pickedLegend[0] || pickedLegend[0].type !== "dir") throw new Error("点击目录图例应回传 dir");
+
+  const denseFiles = new Map();
+  for (let i = 0; i < 800; i += 1) {
+    const path = "E:/p/src/f" + i + ".ts";
+    denseFiles.set(path, { key: "file:" + path, kind: "file", path, dir: "E:/p/src", name: "f" + i + ".ts", touches: [], changed: false, failed: false, cats: {} });
+  }
+  const denseModel = { files: denseFiles, symbols: new Map(), projects: new Map(), chains: [], entities: new Map(), rows: [] };
+  const denseGeo = X.radialLayout(denseModel, 900);
+  if (!(denseGeo.ringInset > 0)) throw new Error("高密度星图应把目录环向内收缩，实际 ringInset=" + denseGeo.ringInset);
+  const baseGeo = X.radialLayout(multi, 900);
+  if (baseGeo.ringInset !== 0) throw new Error("稀疏星图不应无故收缩目录环，实际 ringInset=" + baseGeo.ringInset);
+}
+
 const g=X.radialLayout(m,900);for(const v of g.pos.values())if(!isFinite(v.x)||!isFinite(v.y))throw new Error("nan");console.log("render ok");

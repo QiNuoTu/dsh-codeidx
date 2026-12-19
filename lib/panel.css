@@ -459,10 +459,35 @@
   -webkit-backdrop-filter: blur(8px);
   font-size: 10.5px;
   color: var(--dsw-alias-label-secondary);
-  pointer-events: none;
+  pointer-events: auto;
 }
 .dci-star-legend .t { color: var(--dsw-alias-label-tertiary); letter-spacing: .4px; margin-bottom: 1px; white-space: nowrap; }
-.dci-star-legend .dci-star-legend-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dci-star-legend .dci-star-legend-row {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 1px 4px;
+  margin: 0 -4px;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: calc(100% + 8px);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dci-star-legend .dci-star-legend-row:hover,
+.dci-star-legend .dci-star-legend-row[data-hover="true"] {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent);
+}
+.dci-star-legend .dci-star-legend-row[data-on="true"] {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent);
+  color: var(--dsw-alias-label-primary);
+}
+.dci-star-legend .dci-star-legend-row > * { pointer-events: none; }
 .dci-star-legend .sw { width: 9px; height: 9px; border-radius: 3px; flex: none; }
 .dci-star-legend .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--ds-font-family-code, ui-monospace, monospace); }
 .dci-star-legend .v { margin-left: auto; padding-left: 8px; color: var(--dsw-alias-label-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }

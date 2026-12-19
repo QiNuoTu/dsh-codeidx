@@ -46,6 +46,10 @@ assert.match(client, /activity/);
 assert.match(client, /dci-star-legend/, "star ring carries the directory chart legend");
 assert.match(client, /function allocateBand/, "planets spread across orbits");
 assert.match(client, /function placeOnOrbits/, "each orbit distributes planets around the full circle");
+assert.match(client, /onPick\(\{ type: "dir", id: arc\.dir \}\)/, "star-map directory slices are selectable");
+assert.match(client, /focus\.type === "dir"/, "directory focus highlights the directory entities");
+assert.match(client, /strokeWidth: width/, "selected directory slice grows radially");
+assert.match(client, /ringInset/, "dense star map shrinks the directory ring inward");
 assert.match(client, /exports\.apply = function apply\(ctx, config\)/, "browser plugin accepts synced configuration in apply");
 
 const exe = join(ROOT, "bin", process.platform === "win32" ? "codeidx-mcp.exe" : "codeidx-mcp");
@@ -228,6 +232,7 @@ assert.match(css, /backdrop-filter:\s*blur/, "the panel blurs what sits behind i
 assert.match(css, /color-mix\(in srgb/, "translucent surfaces stay theme-driven");
 assert.match(css, /\.dci-set-progress-track/, "model download progress bar has styles");
 assert.match(css, /\.dci-set-select/, "model source selector has styles");
+assert.match(css, /\.dci-star-legend-row\[data-on="true"\]/, "active directory legend row is highlighted");
 assert.ok(!/\.dci-split\b/.test(css), "no extra draggable divider bars in the panel");
 assert.ok(!/col-resize/.test(css), "nothing advertises a column-resize cursor any more");
 assert.match(css, /\.dci-left\b/, "the left column wraps the project switcher above a scrolling timeline");

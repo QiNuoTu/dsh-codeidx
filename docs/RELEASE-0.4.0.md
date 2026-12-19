@@ -19,6 +19,12 @@
 - 模型检测与下载逻辑抽到 `lib/model.js`，Host API 与 `scripts/fetch-model.cjs` 共用；命令行新增 `--source auto`（默认），`--source modelscope|huggingface` 作为首选源。
 - Host API 新增 `GET /dsh-codeidx/api/model/download?source=auto|modelscope|huggingface[&force=1]`；`/api/status` 附带 `download` 下载进度，继续沿用宿主 `auth: "required"` 鉴权。
 
+## 星图目录环交互
+
+- 目录占比环的切片与左上角图例支持鼠标悬停/点击选中目录，再点一次、按 Esc 或点击空白处取消；选中后星图高亮该目录下的文件与符号，检查器显示目录摘要。
+- 选中/悬停的扇区会向内、向外径向增厚生长，细小密集扇区也更容易看清与点中。
+- 数据密度过高时目录环自动向内收缩，把径向空间让给行星轨道，减少局部拥挤。
+
 ## 自 v0.2.1 起一并包含的 0.3.0 变更
 
 - 适配 DSH 0.3.0 系列：路由鉴权交给宿主 WebServer（`auth: "required"`），移除 `connection.requestRejection`；浏览器端读取 Host 同步的 volatile 配置。
@@ -29,7 +35,7 @@
 - `node scripts/check-manifest.cjs`
 - `node scripts/check-model.cjs`（含一键下载自动换源、手动源优先、全源失败与非法源回归）
 - `node scripts/check-graph.cjs`
-- `node scripts/check-render.cjs`
+- `node scripts/check-render.cjs`（含目录环交互、径向生长与高密度收缩回归）
 - `node scripts/verify.mjs`
 
 以上自检通过。当前环境未做真实浏览器截图验证。

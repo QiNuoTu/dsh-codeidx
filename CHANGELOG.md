@@ -9,6 +9,7 @@
 - 新增共享模块 `lib/model.js`，Host API 与 `scripts/fetch-model.cjs` 共用下载/检测逻辑；命令行新增 `--source auto` 默认自动换源。
 - Host API 新增 `GET /dsh-codeidx/api/model/download?source=auto|modelscope|huggingface[&force=1]`，`/api/status` 返回 `download` 进度；路由继续使用宿主 `auth: "required"` 鉴权。
 - 扩充 `scripts/check-model.cjs` 回归：自动换源、手动源优先、全源失败与非法源；同步更新 `scripts/verify.mjs`、`scripts/check-render.cjs` 与插件设置页样式。
+- 星图目录占比环支持鼠标悬停/点击选中目录，选中扇区向内/向外径向生长并高亮该目录实体，右侧检查器显示目录摘要；左上角目录图例可点击切换；数据密集时目录环自动向内收缩让出轨道径向空间，避免局部拥挤。
 - 本版一并包含 0.3.0 的 DSH 0.3 系列适配、宿主统一鉴权与星图重构；引擎仍为上游 codeidx v0.2.3，本次无引擎二进制行为变更。
 - 文档同步：README / README.en、`docs/DEVELOPMENT.md`、`RELEASE.md` 以及 `docs/RELEASE-0.4.0.md` / `.en.md`。
 
