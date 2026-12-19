@@ -21,7 +21,7 @@ const IS_WIN = TARGET === "win32-x64";
 
 const COMMON_FILES = [
   "package.json", "cordis.patch.yml", "icon.svg", "README.md", "README.en.md", "LICENSE",
-  "lib/index.js", "lib/client.js", "lib/panel.css",
+  "lib/index.js", "lib/client.js", "lib/model.js", "lib/panel.css",
   "locale/zh.json", "locale/en.json",
   "scripts/attach-profile.ps1", "scripts/detach-profile.ps1", "scripts/fetch-model.cjs",
   "scripts/verify.mjs", "scripts/check-graph.cjs", "scripts/check-render.cjs", "scripts/check-manifest.cjs",
