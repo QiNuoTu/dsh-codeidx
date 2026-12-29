@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-29
+
+- 新增 Linux arm64 平台：npm 子包 `@thatgfsj/dsh-codeidx-linux-arm64`、Release 资产 `dsh-codeidx-0.4.1-linux-arm64.zip`；主包 `optionalDependencies`、`scripts/npm-stage.mjs`、`scripts/package-release.cjs`、`scripts/verify.mjs` 平台清单同步更新。
+- Release 与 CI 增加 GitHub 托管 `ubuntu-24.04-arm` runner：原生编译引擎并跑强制真实向量冒烟（`STRICT_SMOKE_PASS`），Linux glibc 基线检查同步覆盖 arm64。
+- 文档补充 ARM64 Linux 与 Android 说明：原生 Android（Termux）因 DSH 的 `node-addon-require-builtin` 尚无 Android 预编译绑定而暂不可用；Android 手机请使用 proot-distro 等 arm64 glibc Linux 环境。
+- 引擎仍为上游 codeidx v0.2.3，插件功能无变化。
+
 ## 0.4.0 — 2026-12-29
 
 - 插件版本升至 **0.4.0**；`engines.dsh` 改为 `^0.4.0-rc.1`（DSH 0.4.0 系列），**不再支持 DSH 0.3.0 及更早基线**。

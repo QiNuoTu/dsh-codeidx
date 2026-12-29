@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号（不含 v），例如 0.4.0'
+        description: '版本号（不含 v），例如 0.4.1'
         required: true
         type: string
 
@@ -55,6 +55,8 @@ jobs:
             platform: win32-x64
           - runner: ubuntu-24.04
             platform: linux-x64
+          - runner: ubuntu-24.04-arm
+            platform: linux-arm64
           - runner: macos-15
             platform: darwin-arm64
     runs-on: ${{ matrix.runner }}
@@ -108,7 +110,7 @@ jobs:
           if [ "${{ matrix.platform }}" = "win32-x64" ]; then BIN=bin/codeidx-mcp.exe; fi
           node engine/scripts/bb_gdscript.mjs "$BIN"
       - name: Linux glibc 基线检查
-        if: matrix.platform == 'linux-x64'
+        if: matrix.platform == 'linux-x64' || matrix.platform == 'linux-arm64'
         shell: bash
         run: |
           # ORT 预编译静态库由较新工具链构建（引用 __isoc23_* / GCC 13 的
@@ -145,7 +147,7 @@ jobs:
 
   npm:
     # 只有推 v* 标签才发 npm；手动触发（workflow_dispatch）只构建、不发布。
-    # needs 保证三平台全部通过才发，任一平台失败则整体不发。
+    # needs 保证四平台全部通过才发，任一平台失败则整体不发。
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     name: 发布 npm

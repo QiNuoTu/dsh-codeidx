@@ -4,7 +4,7 @@
 // 只装当前平台那一个；模型不进 npm（见 README「嵌入模型」）。
 //
 // Usage: node scripts/npm-stage.mjs <platform> [dest]
-//   platform: linux-x64 | win32-x64 | darwin-arm64
+//   platform: linux-x64 | linux-arm64 | win32-x64 | darwin-arm64
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const PLATFORMS = {
   "linux-x64": { os: "linux", cpu: "x64", libc: ["glibc"] },
+  "linux-arm64": { os: "linux", cpu: "arm64", libc: ["glibc"] },
   "win32-x64": { os: "win32", cpu: "x64" },
   "darwin-arm64": { os: "darwin", cpu: "arm64" },
 };
