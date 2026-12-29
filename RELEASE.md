@@ -23,7 +23,7 @@
 
 ## 流水线
 
-### 1. `check` — 静态检查（windows / ubuntu / macos）
+### 1. `check` — 静态检查（windows / ubuntu）
 
 `node --check` 遍历 `lib/*.js`、`scripts/*.cjs`、`scripts/*.mjs` 和引擎黑盒脚本，再跑四个自检脚本：
 
