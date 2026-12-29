@@ -28,7 +28,7 @@ function boot(apply) {
     webServer: { register(route) { recorded.routes.push(route); return () => {}; } },
     effect(factory) { factory(); },
     on() { return () => {}; },
-    workspace: { path: "/tmp" },
+    workspaceRegistry: { list: () => [{ defaultEnvironmentId: "env-tmp" }], environments: { mainDirectory: () => "/tmp" } },
   };
   apply(ctx);
   const route = recorded.routes.find((r) => r.kind === "prefix");

@@ -35,7 +35,7 @@
 | `GET /dsh-codeidx/api/config` | 当前生效开关（只读；写入口在插件页） |
 | `GET /dsh-codeidx/asset/panel.css` | 面板样式表 |
 
-这些路由显式声明 `auth: "required"`，由 DSH 0.3.0 WebServer 在进入 handler/resource 前完成 Host/Origin 检查与浏览器凭据校验；0.2.x 的 `connection.requestRejection` 已被移除，插件不再手写鉴权（DSH 0.2.0 基线不再支持）。headless/SDK 等没有浏览器的部署没有 HTTP 入口。
+这些路由显式声明 `auth: "required"`，由 DSH 0.4.0 WebServer 在进入 handler/resource 前完成 Host/Origin 检查与浏览器凭据校验；旧基线的 `connection.requestRejection` 兼容已移除，插件不再手写鉴权（DSH 0.3.0 及更早基线不再支持）。headless/SDK 等没有浏览器的部署没有 HTTP 入口。
 
 嵌入模型检测与下载共用 `lib/model.js`：`modelStatusIn()` 要求 5 个文件均为非空文件；`downloadModel()` 按来源顺序尝试并自动回退，单个文件先写 `.part` 再原子改名，全部完成后才更新 `refs/main`。Host API 同一时刻只运行一个下载任务，避免重复点击并发下载；模型就位后下一次挂载即生效，无需重装插件。
 
@@ -50,7 +50,7 @@
 
 项目归属按会话时间轴判定：`mount`/`sync` 的 `path` 声明项目，其它调用先看触及文件是否落在某个项目根下，落不进去的归给当时挂载的项目。`search_code` 这类返回相对路径，只靠前缀匹配会把它们判丢。
 
-## 十四个坑（都已修，改动前先看）
+## 十五个坑（都已修，改动前先看）
 
 1. **bundle 没打开**。`dependencies` 里有 `dsh-codeidx` 不等于会加载：只有 `dsh.profile.bundles` 选中并 `enabled: true` 的 bundle 才会装配。没打开时宿主里既没有 loader 行，也没有 MCP 服务、API 路由和「索引」标签页，表现就是「整个插件是坏的」。
 2. **`plugins.row.config` 的 key 必须是 `<包名>#<行 id>`**（这里是 `dsh-codeidx#dsh-codeidx`，行 id 取自 `cordis.patch.yml`）。写成 `codeidx#codeidx` 永远 dispatch 不到，配置页不会出现。
@@ -65,9 +65,10 @@
 11. **筛选要用稳定的统计源**。被过滤的模型不能同时喂给筛选控件本身，否则控件内容会变、鼠标跑出命中区。控件读未过滤的模型，列表读过滤后的。
 12. **悬停筛选和点击筛选是两件事**。悬停只改视觉（聚焦/淡出），点击才改数据源；饼图本身必须读未被筛选的那份模型。
 13. **标识一处定义、处处派生**。插件标识只在 `lib/index.js` 的 `PLUGIN_ID` 声明一次，MCP 服务键、路由前缀、样式表路径、Cordis 行 id、客户端槽位 id、`localStorage` 键都从它派生。
-14. **DSH 0.3.0 起路由鉴权由宿主接管**。WebServer 路由默认 `auth: "required"`，0.2.x 的 `connection.requestRejection` 已被移除；本插件的四条路由都显式声明 `auth: "required"`，不要再手写请求校验。浏览器插件在 `apply(ctx, config)` 里读取 Host 同步的 volatile 配置，取不到时回退注入值。
+14. **DSH 0.4.0 基线继续由宿主接管路由鉴权**。WebServer 路由默认 `auth: "required"`，本插件的四条路由都显式声明 `auth: "required"`，不要再手写请求校验。浏览器插件在 `apply(ctx, config)` 里读取 Host 同步的 volatile 配置，取不到时回退注入值。
+15. **DSH 0.4.0 起工作区不再直接记目录**。`Workspace.path` / `Workspace.status()` 已移除；读取工作区目录要用 `ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`。本插件的 `/api/status` 的 `workspace` 字段按此读取默认环境主目录，没有工作区注册表时退回进程当前目录。
 
-自检覆盖 2、3 条与 0.3 路由鉴权（`scripts/verify.mjs`）；1 是 profile 状态，用 `plugin_manager` 的 `list_plugins` / `set_bundle` 查看和修改。
+自检覆盖 2、3 条与 0.4 路由鉴权、工作区目录读取（`scripts/verify.mjs`）；1 是 profile 状态，用 `plugin_manager` 的 `list_plugins` / `set_bundle` 查看和修改。
 
 ## attach 脚本为什么存在
 

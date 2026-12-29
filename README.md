@@ -5,8 +5,8 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.3.2-blue" alt="version 0.3.2"></a>
-  <a href="#安装"><img src="https://img.shields.io/badge/DSH-%5E0.3.0--rc.4-6e40c9" alt="DSH ^0.3.0-rc.4"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="version 0.4.0"></a>
+  <a href="#安装"><img src="https://img.shields.io/badge/DSH-%5E0.4.0--rc.1-6e40c9" alt="DSH ^0.4.0-rc.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#简介"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
   <a href="#已知约束"><img src="https://img.shields.io/badge/platform-win32--x64%20%7C%20linux--x64%20%7C%20darwin--arm64-0078D4" alt="platform win32-x64 / linux-x64 / darwin-arm64"></a>
@@ -19,7 +19,7 @@
 
 <p align="center"><b>它对 AI 有什么用</b>：把「整库通读」换成「按需精确取用」——AI 先用仓库地图定位文件、用符号检索直接命中定义与实现、用调用链摸清上下游，只把命中的符号正文读进上下文，于是大仓库里少翻文件、少猜路径、少幻觉，token 花在真正的代码上。</p>
 
-<p align="center"><a href="README.en.md">English</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="docs/RELEASE-0.3.2.md">0.3.2 发布说明</a> · <a href="#安装">安装</a> · <a href="#面板">面板</a> · <a href="#已知约束">已知约束</a></p>
+<p align="center"><a href="README.en.md">English</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="docs/RELEASE-0.4.0.md">0.4.0 发布说明</a> · <a href="#安装">安装</a> · <a href="#面板">面板</a> · <a href="#已知约束">已知约束</a></p>
 
 ![索引面板：星图视图](docs/images/panel-star-map.png)
 
@@ -27,11 +27,11 @@
 
 dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发行版，而是把 codeidx 装配进 DSH 的那一层——MCP 注册、会话台账、可视化面板都依赖 DSH 的宿主能力，脱离 DSH 无法单独运行。想在命令行或别的工具里用 codeidx，请直接取[上游](#引擎来源)。
 
-插件版本为 **0.3.2**，包含上游 codeidx 引擎 **v0.2.3**。引擎源码 vendored 在 `engine/`；本仓库保留 DSH 发行定制（多平台构建、ONNX Runtime 静态链接、包内模型、面板和冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载；从 npm 安装时可在插件设置页一键下载嵌入模型。
+插件版本为 **0.4.0**，包含上游 codeidx 引擎 **v0.2.3**。引擎源码 vendored 在 `engine/`；本仓库保留 DSH 发行定制（多平台构建、ONNX Runtime 静态链接、包内模型、面板和冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载；从 npm 安装时可在插件设置页一键下载嵌入模型。
 
-**运行环境**：支持 DeepSeek Harness `^0.3.0-rc.4`（见 `package.json` 的 `engines.dsh`，即 DSH 0.3.0 系列），**不再支持 DSH 0.2.0 基线**；Node.js `>=22`；引擎按平台分发：Windows x64、Linux x64、macOS arm64（Apple Silicon）。
+**运行环境**：支持 DeepSeek Harness `^0.4.0-rc.1`（见 `package.json` 的 `engines.dsh`，即 DSH 0.4.0 系列），**不再支持 DSH 0.3.0 及更早基线**；Node.js `>=22`；引擎按平台分发：Windows x64、Linux x64、macOS arm64（Apple Silicon）。
 
-**0.3.2 更新要点**：插件设置页新增嵌入模型一键下载（默认魔搭 → HuggingFace 自动尝试，失败自动换源，也可手动选择下载源）；命令行下载脚本同样支持自动换源；明确最低基线为 DSH 0.3.0 系列，**不再支持 DSH 0.2.0 基线**。本版同时包含 0.3.0 的 DSH 0.3 适配、宿主统一鉴权与星图重构。详见 [0.3.2 发布说明](docs/RELEASE-0.3.2.md)。
+**0.4.0 更新要点**：按 DSH 0.4.0 升级指南迁移至 DSH 0.4.0 基线，**不再支持 DSH 0.3.0 及更早版本**；工作区目录改由 DSH 0.4 的工作区默认环境 API（`ctx.workspaceRegistry.environments.mainDirectory`）读取；保留宿主统一鉴权、MCP 注册、会话台账与客户端槽位契约。详见 [0.4.0 发布说明](docs/RELEASE-0.4.0.md)。
 
 **给 AI**：注册 `codeidx-mcp`（stdio）为 MCP 服务，工具全名 `mcp__dsh-codeidx__*`，共 14 个：
 
@@ -82,9 +82,9 @@ https://github.com/QiNuoTu/dsh-codeidx
 
 | 平台 | 包名 |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.3.2-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.3.2-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.3.2-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.4.0-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.4.0-linux-x64.zip` |
+| macOS arm64 | `dsh-codeidx-0.4.0-darwin-arm64.zip` |
 
 每个 zip 旁边有同名 `.sha256`，`sha256sum -c` 可直接校验。Windows 解压后运行：
 

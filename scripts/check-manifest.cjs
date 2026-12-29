@@ -9,8 +9,8 @@ const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
 const pkg = JSON.parse(read("package.json"));
 assert.equal(pkg.name, "dsh-codeidx");
-assert.equal(pkg.version, "0.3.2");
-assert.equal(pkg.engines.dsh, "^0.3.0-rc.4");
+assert.equal(pkg.version, "0.4.0");
+assert.equal(pkg.engines.dsh, "^0.4.0-rc.1");
 if (exists("engine/Cargo.toml")) {
   const engineManifest = read("engine/Cargo.toml");
   assert.match(engineManifest, /version\s*=\s*"0\.2\.3"/, "vendored engine workspace version");

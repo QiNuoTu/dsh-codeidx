@@ -11,7 +11,7 @@ const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
 
 const pkg = JSON.parse(read("package.json"));
 assert.equal(pkg.name, "dsh-codeidx");
-assert.equal(pkg.engines.dsh, "^0.3.0-rc.4", "DSH 0.3.0 series baseline");
+assert.equal(pkg.engines.dsh, "^0.4.0-rc.1", "DSH 0.4.0 series baseline");
 assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml");
 assert.equal(pkg.dsh.client.platform, "web");
 assert.equal(pkg.exports["./client"], "./lib/client.js");
@@ -75,7 +75,7 @@ const ctx = {
   webServer: { register(route) { recorded.routes.push(route); return () => {}; } },
   effect(factory) { recorded.effects.push(factory()); },
   on(event, handler, options) { recorded.handlers.set(event, { handler, options }); return () => {}; },
-  workspace: { path: "E:/dsh/插件" },
+  workspaceRegistry: { list: () => [{ defaultEnvironmentId: "env-verify" }], environments: { mainDirectory: () => "E:/dsh/插件" } },
 };
 
 apply(ctx);
@@ -179,6 +179,7 @@ assert.equal((await route.resource(new Request("http://local/dsh-codeidx/api/mou
 const status = await (await route.resource(new Request("http://local/dsh-codeidx/api/status"))).json();
 assert.equal(status.ok, true);
 assert.equal(status.server.registered, true);
+assert.equal(status.workspace, "E:/dsh/插件", "status reports the default environment main directory");
 assert.ok(status.download && typeof status.download === "object", "status exposes model download progress");
 assert.equal(status.download.state, "idle", "download state starts idle");
 assert.ok(Array.isArray(status.model.sources) && status.model.sources.length === 2, "model status lists both sources");
@@ -317,7 +318,7 @@ const readConfig = (rowConfig) => {
     webServer: { register(route) { routes.push(route); return () => {}; } },
     effect(fn) { return fn(); },
     on: () => () => {},
-    workspace: { path: "E:/dsh/插件" },
+    workspaceRegistry: { list: () => [{ defaultEnvironmentId: "env-verify" }], environments: { mainDirectory: () => "E:/dsh/插件" } },
   }, rowConfig);
   const route = routes.find((entry) => entry.path === "/dsh-codeidx/api/config");
   assert.ok(route, "config route registered for every activation");
@@ -329,10 +330,10 @@ const readConfig = (rowConfig) => {
 assert.equal(readConfig({}).panel, true, "no row config means the panel is on");
 assert.equal(readConfig({ panel: false }).panel, false, "an explicit off reaches the effective switches");
 assert.equal(readConfig({ panel: { get: () => false } }).panel, false, "a volatile reference is unwrapped for the page");
-// --- 路由鉴权：交给 DSH 0.3 WebServer 的 auth: "required" --------------------
+// --- 路由鉴权：交给 DSH 0.4 WebServer 的 auth: "required" --------------------
 const hostSource = read("lib/index.js");
 assert.ok(!/ctx\.get\(["']connection["']\)|typeof connection\.requestRejection/.test(hostSource),
-  "DSH 0.3 removed connection.requestRejection; the host must not call it");
+  "DSH 0.3 removed connection.requestRejection and 0.4 keeps host-owned auth; the host must not call it");
 assert.match(hostSource, /model\/download/, "host API exposes model download");
 assert.match(hostSource, /from "\.\/model\.js"/, "host uses the shared model module");
 let touchedConnection = false;
@@ -342,7 +343,7 @@ apply({
   webServer: { register(route) { guarded.push(route); return () => {}; } },
   effect(fn) { return fn(); },
   on: () => () => {},
-  workspace: { path: "E:/dsh/插件" },
+  workspaceRegistry: { list: () => [{ defaultEnvironmentId: "env-verify" }], environments: { mainDirectory: () => "E:/dsh/插件" } },
   get(service) {
     if (service === "connection") touchedConnection = true;
     return undefined;

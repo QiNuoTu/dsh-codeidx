@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-29
+
+- 插件版本升至 **0.4.0**；`engines.dsh` 改为 `^0.4.0-rc.1`（DSH 0.4.0 系列），**不再支持 DSH 0.3.0 及更早基线**。
+- 按 DSH 0.4.0 升级指南迁移工作区目录读取：`Workspace.path` 已移除，改为通过 `ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)` 读取默认环境主目录；`/api/status` 的 `workspace` 返回该目录，没有工作区注册表时退回进程目录。
+- 核对并保留 DSH 0.4.0 下的宿主鉴权（WebServer 路由 `auth: "required"`）、MCP 注册（`mcpManager.register/restart/list`）、`session/event` 台账与客户端槽位（`plugins.row.config`、`conversation.session.header.actions`、`conversation.view`）契约；清理旧的 0.3 基线兼容说明与测试断言。
+- 文档同步：README / README.en、`docs/DEVELOPMENT.md`、`RELEASE.md` 以及新增 `docs/RELEASE-0.4.0.md` / `.en.md` 发布说明。
+- 引擎仍为上游 codeidx v0.2.3，本次无引擎二进制行为变更。
+
 ## 0.3.2 — 2026-12-19
 
 - 插件版本升至 **0.3.2**；`engines.dsh` 保持 `^0.3.0-rc.4`，**不再支持 DSH 0.2.0 基线**（请使用 DSH 0.3.0 系列）。
