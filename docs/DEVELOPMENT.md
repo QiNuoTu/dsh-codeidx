@@ -5,9 +5,10 @@
 ## 构建
 
 - 引擎维护基线已同步上游 codeidx v0.2.3；发行构建继续保留本仓库 ONNX Runtime 静态链接和包内模型缓存定制。
-- 发行构建在 CI 的三平台 runner 上完成：`cargo build --release --bin codeidx-mcp`。`fastembed` 用 `ort-download-binaries-rustls-tls`，ORT 随构建下载并**静态链接**进产物，所以发行包自包含，不需要附带 ONNX Runtime 共享库。
+- 发行构建在 CI 的四平台 runner 上完成（Windows x64、Linux x64、Linux arm64、macOS arm64；Linux arm64 用 GitHub 托管的 `ubuntu-24.04-arm`）：`cargo build --release --bin codeidx-mcp`。`fastembed` 用 `ort-download-binaries-rustls-tls`，ORT 随构建下载并**静态链接**进产物，所以发行包自包含，不需要附带 ONNX Runtime 共享库。
 - 本机 VS 17.9 / MSVC 14.39 链接 pyke 预编译静态库会缺 `__std_max_*` 等符号，本机重建需升级到 VS 2022 工具链；否则直接用 Releases 里对应平台的引擎替换 `bin/`（先停掉正在运行的 MCP 子进程）。
 - 换模型：改 `lib/model.js` 的 `MODEL_REPO` / `MODEL_FILES` / `MODEL_SOURCES`（Host API 与 `scripts/fetch-model.cjs` 共用），把结果放进 `models/`。
+- Android：原生 Termux 暂不可用（DSH 启动依赖的 `node-addon-require-builtin` 没有 Android 预编译绑定）；Android 手机上的 proot-distro 等 arm64 glibc Linux 用户态（Ubuntu 24.04+）使用 `linux-arm64` 发行包。
 
 ## 增量同步
 

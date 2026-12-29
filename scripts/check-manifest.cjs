@@ -9,7 +9,7 @@ const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
 const pkg = JSON.parse(read("package.json"));
 assert.equal(pkg.name, "dsh-codeidx");
-assert.equal(pkg.version, "0.4.0");
+assert.equal(pkg.version, "0.4.1");
 assert.equal(pkg.engines.dsh, "^0.4.0-rc.1");
 if (exists("engine/Cargo.toml")) {
   const engineManifest = read("engine/Cargo.toml");

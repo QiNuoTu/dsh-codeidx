@@ -5,11 +5,11 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="version 0.4.0"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.4.1-blue" alt="version 0.4.1"></a>
   <a href="#安装"><img src="https://img.shields.io/badge/DSH-%5E0.4.0--rc.1-6e40c9" alt="DSH ^0.4.0-rc.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#简介"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
-  <a href="#已知约束"><img src="https://img.shields.io/badge/platform-win32--x64%20%7C%20linux--x64%20%7C%20darwin--arm64-0078D4" alt="platform win32-x64 / linux-x64 / darwin-arm64"></a>
+  <a href="#已知约束"><img src="https://img.shields.io/badge/platform-win32--x64%20%7C%20linux--x64%20%7C%20linux--arm64%20%7C%20darwin--arm64-0078D4" alt="platform win32-x64 / linux-x64 / linux-arm64 / darwin-arm64"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D22-339933" alt="node &gt;=22"></a>
   <a href="https://github.com/QiNuoTu/dsh-codeidx/stargazers"><img src="https://img.shields.io/github/stars/QiNuoTu/dsh-codeidx" alt="GitHub stars"></a>
   <a href="https://github.com/QiNuoTu/dsh-codeidx/commits"><img src="https://img.shields.io/github/last-commit/QiNuoTu/dsh-codeidx" alt="last commit"></a>
@@ -19,7 +19,7 @@
 
 <p align="center"><b>它对 AI 有什么用</b>：把「整库通读」换成「按需精确取用」——AI 先用仓库地图定位文件、用符号检索直接命中定义与实现、用调用链摸清上下游，只把命中的符号正文读进上下文，于是大仓库里少翻文件、少猜路径、少幻觉，token 花在真正的代码上。</p>
 
-<p align="center"><a href="README.en.md">English</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="docs/RELEASE-0.4.0.md">0.4.0 发布说明</a> · <a href="#安装">安装</a> · <a href="#面板">面板</a> · <a href="#已知约束">已知约束</a></p>
+<p align="center"><a href="README.en.md">English</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="docs/RELEASE-0.4.1.md">0.4.1 发布说明</a> · <a href="#安装">安装</a> · <a href="#面板">面板</a> · <a href="#已知约束">已知约束</a></p>
 
 ![索引面板：星图视图](docs/images/panel-star-map.png)
 
@@ -27,11 +27,11 @@
 
 dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发行版，而是把 codeidx 装配进 DSH 的那一层——MCP 注册、会话台账、可视化面板都依赖 DSH 的宿主能力，脱离 DSH 无法单独运行。想在命令行或别的工具里用 codeidx，请直接取[上游](#引擎来源)。
 
-插件版本为 **0.4.0**，包含上游 codeidx 引擎 **v0.2.3**。引擎源码 vendored 在 `engine/`；本仓库保留 DSH 发行定制（多平台构建、ONNX Runtime 静态链接、包内模型、面板和冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载；从 npm 安装时可在插件设置页一键下载嵌入模型。
+插件版本为 **0.4.1**，包含上游 codeidx 引擎 **v0.2.3**。引擎源码 vendored 在 `engine/`；本仓库保留 DSH 发行定制（多平台构建、ONNX Runtime 静态链接、包内模型、面板和冒烟门槛）。从仓库安装时引擎和嵌入模型随包提供，装完即用，不需要额外下载；从 npm 安装时可在插件设置页一键下载嵌入模型。
 
-**运行环境**：支持 DeepSeek Harness `^0.4.0-rc.1`（见 `package.json` 的 `engines.dsh`，即 DSH 0.4.0 系列），**不再支持 DSH 0.3.0 及更早基线**；Node.js `>=22`；引擎按平台分发：Windows x64、Linux x64、macOS arm64（Apple Silicon）。
+**运行环境**：支持 DeepSeek Harness `^0.4.0-rc.1`（见 `package.json` 的 `engines.dsh`，即 DSH 0.4.0 系列），**不再支持 DSH 0.3.0 及更早基线**；Node.js `>=22`；引擎按平台分发：Windows x64、Linux x64 / arm64、macOS arm64（Apple Silicon）。
 
-**0.4.0 更新要点**：按 DSH 0.4.0 升级指南迁移至 DSH 0.4.0 基线，**不再支持 DSH 0.3.0 及更早版本**；工作区目录改由 DSH 0.4 的工作区默认环境 API（`ctx.workspaceRegistry.environments.mainDirectory`）读取；保留宿主统一鉴权、MCP 注册、会话台账与客户端槽位契约。详见 [0.4.0 发布说明](docs/RELEASE-0.4.0.md)。
+**0.4.1 更新要点**：新增 Linux arm64 发行包（`@thatgfsj/dsh-codeidx-linux-arm64` 与 Release zip），在 GitHub 托管的 `ubuntu-24.04-arm` runner 上原生构建并跑强制真实向量冒烟。Android 手机请通过 proot-distro 等 arm64 glibc Linux 用户态使用该包；原生 Android（Termux）暂不可用，因为 DSH 本体启动依赖的 `node-addon-require-builtin` 尚无 Android 预编译绑定。引擎仍为 v0.2.3，插件功能无变化。详见 [0.4.1 发布说明](docs/RELEASE-0.4.1.md)。
 
 **给 AI**：注册 `codeidx-mcp`（stdio）为 MCP 服务，工具全名 `mcp__dsh-codeidx__*`，共 14 个：
 
@@ -62,9 +62,9 @@ dsh-codeidx **专为 DeepSeek Harness 设计**：它不是 codeidx 的通用发�
 npm install dsh-codeidx
 ```
 
-主包只带插件本体；引擎按平台拆成子包 `@thatgfsj/dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`（只是内部依赖，不用手动装），npm 只装与当前平台匹配的那一个。**模型不随 npm 包分发**，可在插件设置页一键下载（见[嵌入模型](#嵌入模型只有向量检索需要)）——不装也能用，只是没有向量检索。
+主包只带插件本体；引擎按平台拆成子包 `@thatgfsj/dsh-codeidx-linux-x64` / `-linux-arm64` / `-win32-x64` / `-darwin-arm64`（只是内部依赖，不用手动装），npm 只装与当前平台匹配的那一个。**模型不随 npm 包分发**，可在插件设置页一键下载（见[嵌入模型](#嵌入模型只有向量检索需要)）——不装也能用，只是没有向量检索。
 
-支持 Linux x64（glibc ≥ 2.39）、Windows x64、macOS Apple Silicon；Intel Mac 暂无预编译包（见 [#8](https://github.com/QiNuoTu/dsh-codeidx/issues/8) 相关议题与 [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)）。
+支持 Linux x64 / arm64（glibc ≥ 2.39）、Windows x64、macOS Apple Silicon；Intel Mac 暂无预编译包（见 [#8](https://github.com/QiNuoTu/dsh-codeidx/issues/8) 相关议题与 [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)）。Android 手机请使用 proot-distro 等 arm64 glibc Linux 用户态（如 Ubuntu 24.04 arm64），对应 `linux-arm64` 包；原生 Android（Termux）暂不可用，原因见 [0.4.1 发布说明](docs/RELEASE-0.4.1.md) 的 Android 说明。
 
 ### DSH 插件页
 
@@ -82,9 +82,10 @@ https://github.com/QiNuoTu/dsh-codeidx
 
 | 平台 | 包名 |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.4.0-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.4.0-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.4.0-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.4.1-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.4.1-linux-x64.zip` |
+| Linux arm64 | `dsh-codeidx-0.4.1-linux-arm64.zip` |
+| macOS arm64 | `dsh-codeidx-0.4.1-darwin-arm64.zip` |
 
 每个 zip 旁边有同名 `.sha256`，`sha256sum -c` 可直接校验。Windows 解压后运行：
 
@@ -179,7 +180,7 @@ tokenizer_config.json
 
 ## 已知约束
 
-- **平台**：Releases 按 `win32-x64` / `linux-x64` / `darwin-arm64` 三平台分发，包里的引擎都静态链接了 ONNX Runtime，自包含、不额外依赖系统库。Linux 包在 Ubuntu 24.04 上构建，需要 glibc ≥ 2.39（Ubuntu 24.04+ / Debian 13+ / Fedora 40+）；Intel Mac 不提供预编译包，需自己按 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 构建引擎替换 `bin/`。
+- **平台**：Releases 按 `win32-x64` / `linux-x64` / `linux-arm64` / `darwin-arm64` 四平台分发，包里的引擎都静态链接了 ONNX Runtime，自包含、不额外依赖系统库。Linux 包（x64 与 arm64）在 Ubuntu 24.04 上构建，需要 glibc ≥ 2.39（Ubuntu 24.04+ / Debian 13+ / Fedora 40+）；Intel Mac 不提供预编译包，需自己按 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 构建引擎替换 `bin/`。原生 Android（Termux）暂不可用：DSH 启动依赖的 `node-addon-require-builtin` 没有 Android 预编译绑定；Android 手机上的 proot-distro 等 arm64 glibc Linux 环境使用 `linux-arm64` 包。
 - **向量挂载耗时**：`enable_vector: true` 在挂载时嵌入整库，实测 120 文件/1705 符号约 118 s。这不再会撞上宿主的调用超时——异步挂载会在 `wait_ms` 用尽时带着进度返回，同一连接仍可查询/取消，后台把活干完后可接续或立即重挂。仍建议大仓库先不带向量挂载，需要语义检索时再开。
 - **LSP**：定义/引用/hover 依赖本机语言服务器，按上游文档另行安装。
 

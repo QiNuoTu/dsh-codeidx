@@ -24,6 +24,7 @@ assert.deepEqual(
   Object.keys(pkg.optionalDependencies).sort(),
   [
     "@thatgfsj/dsh-codeidx-darwin-arm64",
+    "@thatgfsj/dsh-codeidx-linux-arm64",
     "@thatgfsj/dsh-codeidx-linux-x64",
     "@thatgfsj/dsh-codeidx-win32-x64",
   ],

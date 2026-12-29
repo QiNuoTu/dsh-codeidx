@@ -5,11 +5,11 @@
 <h1 align="center">dsh-codeidx</h1>
 
 <p align="center">
-  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.4.0-blue" alt="version 0.4.0"></a>
+  <a href="https://github.com/QiNuoTu/dsh-codeidx/releases"><img src="https://img.shields.io/badge/version-0.4.1-blue" alt="version 0.4.1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/DSH-%5E0.4.0--rc.1-6e40c9" alt="DSH ^0.4.0-rc.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/QiNuoTu/dsh-codeidx?color=green" alt="license GPL-3.0-or-later"></a>
   <a href="#overview"><img src="https://img.shields.io/badge/MCP%20tools-14-brightgreen" alt="14 MCP tools"></a>
-  <a href="#known-limits"><img src="https://img.shields.io/badge/platform-win32--x64%20%7C%20linux--x64%20%7C%20darwin--arm64-0078D4" alt="platform win32-x64 / linux-x64 / darwin-arm64"></a>
+  <a href="#known-limits"><img src="https://img.shields.io/badge/platform-win32--x64%20%7C%20linux--x64%20%7C%20linux--arm64%20%7C%20darwin--arm64-0078D4" alt="platform win32-x64 / linux-x64 / linux-arm64 / darwin-arm64"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D22-339933" alt="node &gt;=22"></a>
   <a href="https://github.com/QiNuoTu/dsh-codeidx/stargazers"><img src="https://img.shields.io/github/stars/QiNuoTu/dsh-codeidx" alt="GitHub stars"></a>
   <a href="https://github.com/QiNuoTu/dsh-codeidx/commits"><img src="https://img.shields.io/github/last-commit/QiNuoTu/dsh-codeidx" alt="last commit"></a>
@@ -19,7 +19,7 @@
 
 <p align="center"><b>What it does for the AI</b>: it swaps "read the whole repo" for "pull exactly what is needed" — the model uses the repo map to locate files, symbol search to land straight on definitions and implementations, and call chains to see what calls what, then pulls only the matched symbol bodies into context. On a large repository that means fewer file sweeps, fewer guessed paths, fewer hallucinations, and tokens spent on real code.</p>
 
-<p align="center"><a href="README.md">中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/RELEASE-0.4.0.en.md">0.4.0 release notes</a> · <a href="#install">Install</a> · <a href="#panel">Panel</a> · <a href="#known-limits">Known limits</a></p>
+<p align="center"><a href="README.md">中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/RELEASE-0.4.1.en.md">0.4.1 release notes</a> · <a href="#install">Install</a> · <a href="#panel">Panel</a> · <a href="#known-limits">Known limits</a></p>
 
 ![Index panel: star map view](docs/images/panel-star-map.png)
 
@@ -27,11 +27,11 @@
 
 dsh-codeidx is **designed exclusively for DeepSeek Harness**: it is not a general-purpose codeidx distribution, but the layer that assembles codeidx into DSH — MCP registration, per-session ledger, and the visualization panel all depend on DSH's host capabilities and cannot run standalone outside DSH. To use codeidx on the command line or in another tool, take the [upstream](#engine-source) directly.
 
-Plugin version **0.4.0** includes the upstream codeidx engine **v0.2.3**, vendored under `engine/`. This repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads; npm installs can download the embedding model from the plugin settings page with one click.
+Plugin version **0.4.1** includes the upstream codeidx engine **v0.2.3**, vendored under `engine/`. This repo retains its DSH distribution customizations — multi-platform builds, static ONNX Runtime linking, the packaged model, panel integration, and strict smoke gates. When installed from this repo the engine and embedding model ship with the package, so installation needs no extra downloads; npm installs can download the embedding model from the plugin settings page with one click.
 
-**Runtime**: supports DeepSeek Harness `^0.4.0-rc.1` (see `engines.dsh` in `package.json`, i.e. the DSH 0.4.0 series), **DSH 0.3.0 and earlier baselines are no longer supported**, and Node.js `>=22`; engines are published per platform: Windows x64, Linux x64, macOS arm64 (Apple Silicon).
+**Runtime**: supports DeepSeek Harness `^0.4.0-rc.1` (see `engines.dsh` in `package.json`, i.e. the DSH 0.4.0 series), **DSH 0.3.0 and earlier baselines are no longer supported**, and Node.js `>=22`; engines are published per platform: Windows x64, Linux x64 / arm64, macOS arm64 (Apple Silicon).
 
-**What's new in 0.4.0**: migrated to the DSH 0.4.0 baseline following the DSH 0.4.0 upgrade guide, **DSH 0.3.0 and earlier versions are no longer supported**; the workspace directory is now read through the DSH 0.4 default-environment API (`ctx.workspaceRegistry.environments.mainDirectory`); host-managed authentication, MCP registration, session ledger, and client slots keep their DSH 0.4 contracts. See the [0.4.0 release notes](docs/RELEASE-0.4.0.en.md).
+**What's new in 0.4.1**: adds a Linux arm64 release (`@thatgfsj/dsh-codeidx-linux-arm64` and the release zip), built natively on GitHub's `ubuntu-24.04-arm` runner with the strict real-vector smoke gate. On Android phones use it through an arm64 glibc Linux userland such as proot-distro; native Android (Termux) is not usable yet because DSH itself requires `node-addon-require-builtin`, which has no Android prebuilt binding. The engine is still v0.2.3 and plugin behaviour is unchanged. See the [0.4.1 release notes](docs/RELEASE-0.4.1.en.md).
 
 **For the AI**: registers `codeidx-mcp` (stdio) as an MCP server. Full tool names `mcp__dsh-codeidx__*`, 14 tools:
 
@@ -62,9 +62,9 @@ Three ways; pick one.
 npm install dsh-codeidx
 ```
 
-The main package only carries the plugin itself. The engine ships as per-platform packages (`@thatgfsj/dsh-codeidx-linux-x64` / `-win32-x64` / `-darwin-arm64`, internal dependencies you never name yourself) and npm installs only the one matching your platform. **The model is not part of any npm package** — download it with one click on the plugin settings page (see [Embedding model](#embedding-model-vector-search-only)); without it everything works except vector search.
+The main package only carries the plugin itself. The engine ships as per-platform packages (`@thatgfsj/dsh-codeidx-linux-x64` / `-linux-arm64` / `-win32-x64` / `-darwin-arm64`, internal dependencies you never name yourself) and npm installs only the one matching your platform. **The model is not part of any npm package** — download it with one click on the plugin settings page (see [Embedding model](#embedding-model-vector-search-only)); without it everything works except vector search.
 
-Supported: Linux x64 (glibc ≥ 2.39), Windows x64, macOS Apple Silicon. No prebuilt Intel Mac package yet (see [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)).
+Supported: Linux x64 / arm64 (glibc ≥ 2.39), Windows x64, macOS Apple Silicon. No prebuilt Intel Mac package yet (see [Thatgfsj-little/codeidx#4](https://github.com/Thatgfsj-little/codeidx/issues/4)). On Android phones use the `linux-arm64` package through an arm64 glibc Linux userland such as proot-distro (for example Ubuntu 24.04 arm64); native Android (Termux) is not usable yet — see the Android section of the [0.4.1 release notes](docs/RELEASE-0.4.1.en.md).
 
 ### DSH Plugins page
 
@@ -82,9 +82,10 @@ Alternatively, download the package for your platform from [Releases](https://gi
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `dsh-codeidx-0.4.0-win32-x64.zip` |
-| Linux x64 | `dsh-codeidx-0.4.0-linux-x64.zip` |
-| macOS arm64 | `dsh-codeidx-0.4.0-darwin-arm64.zip` |
+| Windows x64 | `dsh-codeidx-0.4.1-win32-x64.zip` |
+| Linux x64 | `dsh-codeidx-0.4.1-linux-x64.zip` |
+| Linux arm64 | `dsh-codeidx-0.4.1-linux-arm64.zip` |
+| macOS arm64 | `dsh-codeidx-0.4.1-darwin-arm64.zip` |
 
 Every zip has a matching `.sha256` file; `sha256sum -c` verifies it directly. On Windows, run:
 
@@ -177,7 +178,7 @@ The engine ships separately on npm as well (`@thatgfsj/codeidx`: launcher plus f
 
 ## Known limits
 
-- **Platform**: Releases cover `win32-x64` / `linux-x64` / `darwin-arm64`; every bundled engine statically links ONNX Runtime, so the packages are self-contained with no extra system dependency. The Linux package is built on Ubuntu 24.04 and needs glibc >= 2.39 (Ubuntu 24.04+, Debian 13+, Fedora 40+). There is no Intel Mac build — build the engine yourself per [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and drop it into `bin/`.
+- **Platform**: Releases cover `win32-x64` / `linux-x64` / `linux-arm64` / `darwin-arm64`; every bundled engine statically links ONNX Runtime, so the packages are self-contained with no extra system dependency. The Linux packages (x64 and arm64) are built on Ubuntu 24.04 and need glibc >= 2.39 (Ubuntu 24.04+, Debian 13+, Fedora 40+). There is no Intel Mac build — build the engine yourself per [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and drop it into `bin/`. Native Android (Termux) is not usable yet because DSH requires `node-addon-require-builtin`, which has no Android prebuilt binding; use the `linux-arm64` package inside an arm64 glibc Linux environment such as proot-distro on Android.
 - **Vector mount latency**: `enable_vector: true` embeds the whole repo at mount time; measured ~118 s for 120 files / 1,705 symbols. Async mount returns progress after `wait_ms`, and the same connection can still query or cancel; a later call can join or immediately remount after cancellation. Mounting large repos without vectors first is still the safer default.
 - **LSP**: definition/references/hover need local language servers, installed separately per upstream docs.
 
