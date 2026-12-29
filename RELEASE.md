@@ -41,7 +41,7 @@ node scripts/verify.mjs            # 当前平台引擎 + DSH 注册、台账、
 |---|---|---|
 | `win32-x64` | `windows-latest` | `engine/target/release/codeidx-mcp.exe` |
 | `linux-x64` | `ubuntu-24.04` | `engine/target/release/codeidx-mcp` |
-| `darwin-arm64` | `macos-latest` | `engine/target/release/codeidx-mcp` |
+| `darwin-arm64` | `macos-15`（arm64） | `engine/target/release/codeidx-mcp` |
 
 每个平台都按同一顺序走：
 
